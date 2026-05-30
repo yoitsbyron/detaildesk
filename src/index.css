@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  body {
+    @apply bg-[#0f1117] text-white antialiased;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
+}
+
+/* ── Slide-over ── */
+@keyframes slideInFromRight {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+.animate-slide-in-right {
+  animation: slideInFromRight 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Backdrop ── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-fade-in { animation: fadeIn 0.2s ease-out; }
+
+/* ── Page entrance ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up {
+  animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── AppLoader shimmer ── */
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); width: 40%; }
+  50%  { transform: translateX(150%);  width: 60%; }
+  100% { transform: translateX(300%);  width: 40%; }
+}
+
+/* ── Icon glow utilities ── */
+.glow-blue    { filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.5)); }
+.glow-violet  { filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.5)); }
+.glow-emerald { filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.5)); }
+.glow-amber   { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.5)); }

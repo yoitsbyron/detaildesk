@@ -28,7 +28,7 @@ async function fetchDashboard(userId) {
     supabase.from('clients').select('*', { count: 'exact', head: true }).eq('user_id', userId),
     supabase.from('bookings').select('*', { count: 'exact', head: true }).eq('user_id', userId).gte('date', today).neq('status', 'completed'),
     supabase.from('estimates').select('*', { count: 'exact', head: true }).eq('user_id', userId).in('status', ['draft', 'sent']),
-    supabase.from('bookings').select('price, tip, status').eq('user_id', userId).in('status', ['completed', 'confirmed']).gte('date', monthStart),
+    supabase.from('bookings').select('price, tip').eq('user_id', userId).in('status', ['completed', 'confirmed']).gte('date', monthStart).lt('date', monthEnd),
     supabase.from('bookings').select('*, clients(name)').eq('user_id', userId).gte('date', today).neq('status', 'completed').order('date').order('time').limit(5),
     supabase.from('expenses').select('amount').eq('user_id', userId).gte('date', monthStart).lt('date', monthEnd),
     supabase.from('inventory').select('quantity, low_stock_threshold').eq('user_id', userId).not('low_stock_threshold', 'is', null),

@@ -13,8 +13,7 @@ Deno.serve(async (req) => {
       slug,
       name, email, phone,
       make, model, year, color,
-      serviceIds,    // string[] — selected service IDs
-      serviceLabels, // string[] — display names for the notification email
+      serviceIds, // string[] — selected service IDs
       date, time, notes, price,
     } = await req.json()
 
@@ -89,18 +88,42 @@ Deno.serve(async (req) => {
     }
 
     // 4. Insert booking
+    // Resolve service display names from DB so the notification email never shows raw UUIDs
+    console.log('[public-booking] serviceIds received:', JSON.stringify(serviceIds))
+    const { data: svcRows, error: svcErr } = await admin
+      .from('services')
+      .select('id, name, price')
+      .in('id', serviceIds)
+    console.log('[public-booking] service lookup result:', JSON.stringify(svcRows), 'error:', svcErr)
+
+    const idToName:  Record<string, string> = Object.fromEntries((svcRows ?? []).map((s: any) => [s.id, s.name]))
+    const idToPrice: Record<string, number> = Object.fromEntries((svcRows ?? []).map((s: any) => [s.id, s.price ?? 0]))
+
+    const resolvedServiceNames = (serviceIds as string[]).map(id => idToName[id] ?? id)
+    console.log('[public-booking] resolvedServiceNames:', JSON.stringify(resolvedServiceNames))
+
+    // Build vehicles_services JSONB — all services associated with the single vehicle (if any)
+    const vehicleLabel = [make?.trim(), model?.trim(), year ? String(year) : ''].filter(Boolean).join(' ')
+    const vehiclesServicesData = (serviceIds as string[]).map(id => ({
+      vehicle_id:    vehicleId,
+      vehicle_label: vehicleLabel,
+      service_id:    id,
+      price:         idToPrice[id] ?? 0,
+    }))
+
     const { data: booking, error: bookingErr } = await admin
       .from('bookings')
       .insert({
-        user_id:    detailerId,
-        client_id:  client.id,
-        vehicle_id: vehicleId,
-        service:    serviceIds.join(','),
+        user_id:          detailerId,
+        client_id:        client.id,
+        vehicle_id:       vehicleId,
+        service:          serviceIds[0] ?? null,
+        vehicles_services: vehiclesServicesData,
         date,
         time,
-        status:     'pending',
-        price:      price ?? 0,
-        notes:      notes?.trim() || null,
+        status:           'pending',
+        price:            price ?? 0,
+        notes:            notes?.trim() || null,
       })
       .select('id')
       .single()
@@ -112,19 +135,6 @@ Deno.serve(async (req) => {
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       )
     }
-
-    // Resolve service display names from DB so the notification email never shows raw UUIDs
-    console.log('[public-booking] serviceIds received:', JSON.stringify(serviceIds))
-    const { data: svcRows, error: svcErr } = await admin
-      .from('services')
-      .select('id, name')
-      .in('id', serviceIds)
-    console.log('[public-booking] service lookup result:', JSON.stringify(svcRows), 'error:', svcErr)
-    const idToName: Record<string, string> = Object.fromEntries(
-      (svcRows ?? []).map((s: any) => [s.id, s.name])
-    )
-    const resolvedServiceNames = (serviceIds as string[]).map(id => idToName[id] ?? id)
-    console.log('[public-booking] resolvedServiceNames:', JSON.stringify(resolvedServiceNames))
 
     const fnBase  = `${Deno.env.get('SUPABASE_URL')}/functions/v1`
     const fnAuth  = `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`

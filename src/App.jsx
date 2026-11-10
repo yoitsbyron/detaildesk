@@ -9,6 +9,7 @@ import Dashboard    from './pages/Dashboard'
 import Estimates    from './pages/Estimates'
 import Bookings     from './pages/Bookings'
 import Clients      from './pages/Clients'
+import Employees    from './pages/Employees'
 import Expenses     from './pages/Expenses'
 import Inventory   from './pages/Inventory'
 import Settings     from './pages/Settings'
@@ -64,6 +65,7 @@ export default function App() {
               <Route path="/estimates" element={<Estimates />} />
               <Route path="/bookings"  element={<Bookings />} />
               <Route path="/clients"   element={<Clients />} />
+              <Route path="/employees" element={<Employees />} />
               <Route path="/expenses"  element={<Expenses />} />
               <Route path="/inventory" element={<Inventory />} />
               <Route path="/settings"  element={<Settings />} />

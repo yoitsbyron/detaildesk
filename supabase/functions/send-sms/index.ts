@@ -15,6 +15,17 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
 
   try {
+    // Internal only: callers must present the service-role key. Without this,
+    // anyone holding the public anon key could send texts on the Twilio account.
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+    const authHeader = req.headers.get('Authorization') ?? ''
+    if (!serviceKey || authHeader !== `Bearer ${serviceKey}`) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      )
+    }
+
     const { to, message } = await req.json()
 
     if (!to || !message) {

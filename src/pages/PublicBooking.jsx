@@ -17,7 +17,8 @@ export default function PublicBooking() {
   const [submitting,       setSubmitting]       = useState(false)
   const [formError,        setFormError]        = useState(null)
 
-  const [selected, setSelected] = useState([])
+  const [selected,        setSelected]        = useState([])
+  const [blockedRanges,   setBlockedRanges]   = useState([])
   const [form, setForm] = useState({
     name: '', phone: '', email: '',
     make: '', model: '', year: '', color: '',
@@ -43,7 +44,7 @@ export default function PublicBooking() {
         const todayStr  = today.toISOString().split('T')[0]
         const maxStr    = maxDate.toISOString().split('T')[0]
 
-        const [{ data: svcData }, { data: bkData }] = await Promise.all([
+        const [{ data: svcData }, { data: bkData }, { data: overrideData }] = await Promise.all([
           supabase
             .from('services')
             .select('id, name, price')
@@ -58,11 +59,17 @@ export default function PublicBooking() {
             .in('status', ['confirmed', 'pending'])
             .gte('date', todayStr)
             .lte('date', maxStr),
+          supabase
+            .from('availability_overrides')
+            .select('date_start, date_end')
+            .eq('user_id', profileData.id)
+            .gte('date_end', todayStr),
         ])
 
         setProfile(profileData)
         setServices(svcData ?? [])
         setExistingBookings(bkData ?? [])
+        setBlockedRanges(overrideData ?? [])
         setPageState('ready')
       })
   }, [slug])
@@ -236,9 +243,10 @@ export default function PublicBooking() {
           <AvailabilityCalendar
             workingHours={profile?.working_hours}
             workingDays={profile?.working_days}
-            bufferMinutes={profile?.buffer_minutes    ?? 30}
+            bufferMinutes={profile?.buffer_minutes        ?? 30}
             bookingWindowDays={profile?.booking_window_days ?? 30}
             existingBookings={existingBookings}
+            blockedRanges={blockedRanges}
             selectedDate={form.date}
             selectedTime={form.time}
             onDateChange={(date) => { set('date', date); set('time', '') }}

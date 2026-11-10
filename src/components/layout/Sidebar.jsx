@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
-  LayoutDashboard, FileText, CalendarDays, Users, Receipt, Package,
+  LayoutDashboard, FileText, CalendarDays, Users, UserCheck, Receipt, Package,
   Settings, Sparkles, LogOut, Zap,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
@@ -10,6 +10,7 @@ const navItems = [
   { to: '/estimates', label: 'Estimates', icon: FileText,        color: 'text-violet-400',  glow: 'glow-violet'  },
   { to: '/bookings',  label: 'Bookings',  icon: CalendarDays,    color: 'text-emerald-400', glow: 'glow-emerald' },
   { to: '/clients',   label: 'Clients',   icon: Users,           color: 'text-amber-400',   glow: 'glow-amber'   },
+  { to: '/employees', label: 'Employees', icon: UserCheck,       color: 'text-teal-400',    glow: 'glow-teal'    },
   { to: '/expenses',  label: 'Expenses',  icon: Receipt,         color: 'text-rose-400',    glow: 'glow-rose'    },
   { to: '/inventory', label: 'Inventory', icon: Package,         color: 'text-orange-400',  glow: 'glow-amber'   },
 ]
@@ -38,7 +39,7 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-0.5 px-3 py-4">
+      <nav className="flex-1 space-y-0.5 px-3 py-4 overflow-y-auto">
         {navItems.map(({ to, label, icon: Icon, color, glow }) => (
           <NavLink
             key={to}

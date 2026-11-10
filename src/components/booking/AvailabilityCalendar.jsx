@@ -47,6 +47,7 @@ export default function AvailabilityCalendar({
   bufferMinutes    = 30,
   bookingWindowDays = 30,
   existingBookings = [],
+  blockedRanges    = [],   // [{ date_start: 'YYYY-MM-DD', date_end: 'YYYY-MM-DD' }]
   selectedDate,
   selectedTime,
   onDateChange,
@@ -82,7 +83,11 @@ export default function AvailabilityCalendar({
     return map
   }, [existingBookings])
 
+  const isDateBlocked = (dateStr) =>
+    blockedRanges.some(r => dateStr >= r.date_start && dateStr <= r.date_end)
+
   const getSlotsForDate = (dateStr) => {
+    if (isDateBlocked(dateStr)) return []
     const [y, mo, d] = dateStr.split('-').map(Number)
     const dayKey  = DAY_KEYS[new Date(y, mo - 1, d).getDay()]
     const hours   = hoursMap[dayKey]
@@ -103,6 +108,7 @@ export default function AvailabilityCalendar({
     const date = new Date(y, mo - 1, d)
     if (date < today)   return 'past'
     if (date > maxDate) return 'outside'
+    if (isDateBlocked(dateStr)) return 'blocked'
     const dayKey = DAY_KEYS[date.getDay()]
     if (!hoursMap[dayKey]) return 'closed'
     const slots = getSlotsForDate(dateStr)
@@ -146,6 +152,7 @@ export default function AvailabilityCalendar({
   }
 
   const slotsForSelected = selectedDate ? getSlotsForDate(selectedDate) : []
+  const selectedIsBlocked = selectedDate ? isDateBlocked(selectedDate) : false
 
   const selectedDateLabel = selectedDate
     ? new Date(selectedDate + 'T00:00').toLocaleDateString('en-US', {
@@ -197,10 +204,14 @@ export default function AvailabilityCalendar({
             const dayNum     = parseInt(dateStr.split('-')[2], 10)
 
             let cls = 'relative flex h-9 w-full items-center justify-center rounded-lg text-sm transition-all select-none '
-            if (isSelected) {
+            if (isSelected && state !== 'blocked') {
               cls += 'bg-blue-600 text-white font-semibold shadow-lg shadow-blue-500/30'
-            } else if (state === 'past' || state === 'outside' || state === 'closed') {
+            } else if (state === 'past' || state === 'outside') {
               cls += 'text-slate-700 cursor-default'
+            } else if (state === 'closed') {
+              cls += 'text-slate-700 cursor-default'
+            } else if (state === 'blocked') {
+              cls += 'bg-red-500/5 text-red-900/60 cursor-not-allowed'
             } else if (state === 'full') {
               cls += 'text-slate-600 line-through cursor-default'
             } else {
@@ -214,10 +225,17 @@ export default function AvailabilityCalendar({
                 onClick={() => clickable && onDateChange(dateStr)}
                 disabled={!clickable}
                 className={cls}
+                title={state === 'blocked' ? 'Unavailable / time off' : undefined}
               >
-                {dayNum}
-                {isToday && !isSelected && (
-                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 h-0.5 w-0.5 rounded-full bg-blue-400" />
+                {state === 'blocked' ? (
+                  <span className="text-xs font-medium opacity-40">{dayNum}</span>
+                ) : (
+                  <>
+                    {dayNum}
+                    {isToday && !isSelected && (
+                      <span className="absolute bottom-1 left-1/2 -translate-x-1/2 h-0.5 w-0.5 rounded-full bg-blue-400" />
+                    )}
+                  </>
                 )}
               </button>
             )
@@ -232,6 +250,10 @@ export default function AvailabilityCalendar({
           </span>
           <span className="flex items-center gap-1.5"><span className="line-through">8</span>Fully booked</span>
           <span className="flex items-center gap-1.5"><span className="text-slate-700">8</span>Unavailable</span>
+          <span className="flex items-center gap-1.5">
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-red-500/5 text-[9px] text-red-900/60 font-bold">8</span>
+            Time off
+          </span>
         </div>
       </div>
 
@@ -241,7 +263,11 @@ export default function AvailabilityCalendar({
           <p className="mb-2.5 text-xs font-medium text-slate-400">
             Available times for {selectedDateLabel}
           </p>
-          {slotsForSelected.length === 0 ? (
+          {selectedIsBlocked ? (
+            <p className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-400">
+              This date is blocked — no bookings available.
+            </p>
+          ) : slotsForSelected.length === 0 ? (
             <p className="text-xs text-slate-500">No available slots for this day.</p>
           ) : (
             <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5">

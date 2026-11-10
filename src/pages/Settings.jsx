@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { User, Bell, CreditCard, Link as LinkIcon, ChevronRight, Check, Zap, Globe, Copy, CheckCheck, Star, Tag, Plus, Trash2, Pencil, Calendar, X as XIcon, RefreshCw, CalendarDays } from 'lucide-react'
+import { User, Bell, CreditCard, Link as LinkIcon, ChevronRight, Check, Zap, Globe, Copy, CheckCheck, Star, Tag, Plus, Trash2, Pencil, Calendar, X as XIcon, RefreshCw, CalendarDays, CalendarOff } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
@@ -87,6 +87,11 @@ export default function Settings() {
   const [savingSchedule,  setSavingSchedule]  = useState(false)
   const [scheduleSaved,   setScheduleSaved]   = useState(false)
   const [scheduleErr,     setScheduleErr]     = useState(null)
+
+  const [overrides,       setOverrides]       = useState([])
+  const [newOverride,     setNewOverride]     = useState({ date_start: '', date_end: '', label: '' })
+  const [savingOverride,  setSavingOverride]  = useState(false)
+  const [overrideErr,     setOverrideErr]     = useState(null)
 
   // Load Google Identity Services script once
   useEffect(() => {
@@ -293,6 +298,43 @@ export default function Settings() {
       queryClient.invalidateQueries({ queryKey: ['profile', user.id] })
     }
     setSavingSchedule(false)
+  }
+
+  // ── Availability overrides ────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!user) return
+    supabase
+      .from('availability_overrides')
+      .select('id, date_start, date_end, label')
+      .eq('user_id', user.id)
+      .order('date_start')
+      .then(({ data }) => setOverrides(data ?? []))
+  }, [user])
+
+  const addOverride = async () => {
+    setOverrideErr(null)
+    const { date_start, date_end, label } = newOverride
+    if (!date_start) { setOverrideErr('Start date is required.'); return }
+    const end = date_end || date_start
+    if (end < date_start) { setOverrideErr('End date must be on or after start date.'); return }
+    setSavingOverride(true)
+    const { data, error } = await supabase
+      .from('availability_overrides')
+      .insert({ user_id: user.id, date_start, date_end: end, label: label.trim() || null })
+      .select('id, date_start, date_end, label')
+      .single()
+    if (error) {
+      setOverrideErr('Failed to save. Please try again.')
+    } else {
+      setOverrides(prev => [...prev, data].sort((a, b) => a.date_start.localeCompare(b.date_start)))
+      setNewOverride({ date_start: '', date_end: '', label: '' })
+    }
+    setSavingOverride(false)
+  }
+
+  const deleteOverride = async (id) => {
+    setOverrides(prev => prev.filter(o => o.id !== id))
+    await supabase.from('availability_overrides').delete().eq('id', id).eq('user_id', user.id)
   }
 
   const connectGCal = () => {
@@ -604,6 +646,8 @@ export default function Settings() {
                 <option value={14}>14 days out</option>
                 <option value={21}>21 days out</option>
                 <option value={30}>30 days out</option>
+                <option value={60}>60 days out</option>
+                <option value={90}>90 days out</option>
               </select>
             </div>
           </div>
@@ -618,6 +662,89 @@ export default function Settings() {
             </button>
             {scheduleErr && <p className="text-xs text-red-400">{scheduleErr}</p>}
           </div>
+        </div>
+      </Card>
+
+      {/* Time Off / Availability Overrides */}
+      <Card icon={CalendarOff} title="Time Off / Availability Overrides">
+        <div className="px-6 py-4 space-y-5">
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Block out specific dates where no bookings can be made — vacations, holidays, or one-off closures. Blocked dates are hidden from both your internal booking form and your public booking page.
+          </p>
+
+          {/* Add new override */}
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-400">Start Date</label>
+                <input
+                  type="date"
+                  value={newOverride.date_start}
+                  onChange={e => setNewOverride(o => ({ ...o, date_start: e.target.value, date_end: o.date_end || e.target.value }))}
+                  className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-400">End Date <span className="text-slate-600">(same for single day)</span></label>
+                <input
+                  type="date"
+                  value={newOverride.date_end}
+                  min={newOverride.date_start}
+                  onChange={e => setNewOverride(o => ({ ...o, date_end: e.target.value }))}
+                  className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]"
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Label (optional — e.g. Vacation, Holiday)"
+                value={newOverride.label}
+                onChange={e => setNewOverride(o => ({ ...o, label: e.target.value }))}
+                className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-600 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+              />
+              <button
+                onClick={addOverride}
+                disabled={savingOverride || !newOverride.date_start}
+                className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Plus size={13} />
+                {savingOverride ? 'Adding…' : 'Block'}
+              </button>
+            </div>
+            {overrideErr && <p className="text-xs text-red-400">{overrideErr}</p>}
+          </div>
+
+          {/* Existing overrides list */}
+          {overrides.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Blocked Dates</p>
+              {overrides.map(o => {
+                const start = new Date(o.date_start + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                const end   = new Date(o.date_end   + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                const range = o.date_start === o.date_end ? start : `${start} – ${end}`
+                return (
+                  <div key={o.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+                    <div>
+                      <p className="text-sm text-white">{range}</p>
+                      {o.label && <p className="mt-0.5 text-xs text-slate-500">{o.label}</p>}
+                    </div>
+                    <button
+                      onClick={() => deleteOverride(o.id)}
+                      className="ml-3 shrink-0 rounded-lg p-1.5 text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+                      title="Remove"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+
+          {overrides.length === 0 && (
+            <p className="text-xs text-slate-600 italic">No blocked dates yet.</p>
+          )}
         </div>
       </Card>
 

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Plus, Car } from 'lucide-react'
+import { X, Plus, Ban } from 'lucide-react'
 import { AddressLink } from '../common/AddressLink'
 import { TIME_SLOTS } from '../../data/bookingData'
 import { supabase } from '../../lib/supabase'
@@ -25,16 +25,23 @@ const STATUS_COLORS = {
   completed: { on: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/20', off: 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10' },
 }
 
-function emptyEntry() {
-  return { _id: Date.now() + Math.random(), vehicle_id: '', vehicle_label: '', serviceId: '', price: '', useManual: false }
+function empInitials(name = '') {
+  return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
 }
 
-export default function BookingSlideOver({ open, onClose, onSave, clients = [], services = [], booking = null }) {
+export default function BookingSlideOver({ open, onClose, onSave, clients = [], services = [], employees = [], booking = null, blockedRanges = [] }) {
   const isEdit = booking != null
-  const [form,          setForm]          = useState(EMPTY_FORM)
-  const [vehicleEntries, setVehicleEntries] = useState([emptyEntry()])
-  const [clientVehicles, setClientVehicles] = useState([])
-  const [customItems,   setCustomItems]   = useState([])
+
+  const [form,               setForm]               = useState(EMPTY_FORM)
+  const [selectedSvcIds,     setSelectedSvcIds]     = useState([])
+  const [svcPrices,          setSvcPrices]          = useState({})   // id -> string price
+  const [vehicleId,          setVehicleId]          = useState('')
+  const [vehicleLabel,       setVehicleLabel]       = useState('')
+  const [useManualVehicle,   setUseManualVehicle]   = useState(false)
+  const [clientVehicles,     setClientVehicles]     = useState([])
+  const [customItems,        setCustomItems]        = useState([])
+  const [selectedEmpIds,     setSelectedEmpIds]     = useState([])
+  const [empHours,           setEmpHours]           = useState({}) // empId → string
 
   // Fetch client vehicles when client changes
   useEffect(() => {
@@ -61,59 +68,59 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
         status:    booking.status    ?? 'confirmed',
       })
       setCustomItems(existingItems)
+      setSelectedEmpIds(booking.assignedEmployeeIds ?? [])
+      setEmpHours(booking.empHours ?? {})
 
-      // Load vehicles_services if present, else build a single entry from old fields
       const vs = booking.vehicles_services
       if (vs?.length > 0) {
-        setVehicleEntries(vs.map(v => ({
-          _id:           Date.now() + Math.random(),
-          vehicle_id:    v.vehicle_id ?? '',
-          vehicle_label: v.vehicle_label ?? '',
-          serviceId:     v.service_id ?? '',
-          price:         String(v.price ?? ''),
-          useManual:     !v.vehicle_id,
-        })))
+        const ids    = vs.map(v => v.service_id)
+        const prices = {}
+        vs.forEach(v => { prices[v.service_id] = String(v.price ?? '') })
+        setSelectedSvcIds(ids)
+        setSvcPrices(prices)
+        const first = vs[0]
+        if (first.vehicle_id) {
+          setVehicleId(first.vehicle_id)
+          setVehicleLabel(first.vehicle_label || '')
+          setUseManualVehicle(false)
+        } else {
+          setVehicleId('')
+          setVehicleLabel(first.vehicle_label || '')
+          setUseManualVehicle(!!first.vehicle_label)
+        }
       } else {
+        const svcId      = booking.serviceId ?? booking.service ?? ''
         const customTotal = existingItems.reduce((s, i) => s + (i.price || 0), 0)
-        setVehicleEntries([{
-          _id:           Date.now(),
-          vehicle_id:    '',
-          vehicle_label: '',
-          serviceId:     booking.serviceId ?? booking.service ?? '',
-          price:         String((booking.price ?? 0) - customTotal),
-          useManual:     false,
-        }])
+        setSelectedSvcIds(svcId ? [svcId] : [])
+        setSvcPrices(svcId ? { [svcId]: String((booking.price ?? 0) - customTotal) } : {})
+        setVehicleId('')
+        setVehicleLabel('')
+        setUseManualVehicle(false)
       }
     } else {
       setForm({ ...EMPTY_FORM, date: localToday() })
-      setVehicleEntries([emptyEntry()])
+      setSelectedSvcIds([])
+      setSvcPrices({})
+      setVehicleId('')
+      setVehicleLabel('')
+      setUseManualVehicle(false)
       setCustomItems([])
+      setSelectedEmpIds([])
+      setEmpHours({})
     }
   }, [open, booking])
 
   const set = (key, val) => setForm(f => ({ ...f, [key]: val }))
 
-  // ── Vehicle entry ops ────────────────────────────────────────────────────────
-  const addEntry = () => setVehicleEntries(prev => [...prev, emptyEntry()])
-
-  const removeEntry = (_id) => setVehicleEntries(prev => prev.filter(e => e._id !== _id))
-
-  const updateEntry = (_id, patch) =>
-    setVehicleEntries(prev => prev.map(e => e._id === _id ? { ...e, ...patch } : e))
-
-  const onVehicleSelect = (_id, vehicleIdVal) => {
-    if (vehicleIdVal === '__manual__') {
-      updateEntry(_id, { vehicle_id: '', vehicle_label: '', useManual: true })
+  // ── Service multi-select ─────────────────────────────────────────────────────
+  const toggleService = (id) => {
+    if (selectedSvcIds.includes(id)) {
+      setSelectedSvcIds(prev => prev.filter(s => s !== id))
     } else {
-      const v = clientVehicles.find(cv => cv.id === vehicleIdVal)
-      const label = v ? [v.year, v.make, v.model].filter(Boolean).join(' ') : ''
-      updateEntry(_id, { vehicle_id: vehicleIdVal, vehicle_label: label, useManual: false })
+      const svc = services.find(s => s.id === id)
+      setSvcPrices(prev => ({ ...prev, [id]: String(svc?.price ?? '') }))
+      setSelectedSvcIds(prev => [...prev, id])
     }
-  }
-
-  const onServiceSelect = (_id, serviceId) => {
-    const svc = services.find(s => s.id === serviceId)
-    updateEntry(_id, { serviceId, price: svc ? String(svc.price) : '' })
   }
 
   // ── Custom item ops ──────────────────────────────────────────────────────────
@@ -123,43 +130,56 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
     setCustomItems(prev => prev.map(i => i._id === _id ? { ...i, [field]: value } : i))
 
   // ── Price totals ─────────────────────────────────────────────────────────────
-  const vehiclesTotal    = vehicleEntries.reduce((s, e) => s + (Number(e.price) || 0), 0)
+  const serviceTotal     = selectedSvcIds.reduce((s, id) => s + (Number(svcPrices[id]) || 0), 0)
   const customItemsTotal = customItems.reduce((s, i) => s + (Number(i.price) || 0), 0)
-  const totalPrice       = vehiclesTotal + customItemsTotal
+  const totalPrice       = serviceTotal + customItemsTotal
 
   const selectedClient = clients.find(c => c.id === form.client_id)
   const clientAddress  = [selectedClient?.address, selectedClient?.city, selectedClient?.state, selectedClient?.zip]
     .filter(Boolean).join(', ')
 
-  const canSave = !!(form.client_id && form.date && form.time &&
-    vehicleEntries.length > 0 && vehicleEntries.every(e => e.serviceId))
+  const isDateBlocked = (dateStr) =>
+    !!dateStr && blockedRanges.some(r => dateStr >= r.date_start && dateStr <= r.date_end)
+
+  const dateBlocked = isDateBlocked(form.date)
+  const canSave = !!(form.client_id && form.date && form.time && selectedSvcIds.length > 0 && !dateBlocked)
 
   const handleSave = () => {
     const cleanItems = customItems
       .filter(i => i.name.trim())
       .map(({ _id, ...rest }) => ({ name: rest.name.trim(), price: Number(rest.price) || 0 }))
 
-    const vehiclesServices = vehicleEntries.map(e => ({
-      vehicle_id:    e.vehicle_id || null,
-      vehicle_label: e.vehicle_label.trim(),
-      service_id:    e.serviceId,
-      price:         Number(e.price) || 0,
+    const vehiclesServices = selectedSvcIds.map(id => ({
+      vehicle_id:    vehicleId || null,
+      vehicle_label: vehicleLabel.trim(),
+      service_id:    id,
+      price:         Number(svcPrices[id]) || 0,
     }))
+
+    // Only include hours for currently-assigned employees that have a value
+    const cleanEmpHours = {}
+    for (const empId of selectedEmpIds) {
+      const v = parseFloat(empHours[empId])
+      if (!isNaN(v) && v > 0) cleanEmpHours[empId] = v
+    }
 
     onSave({
       ...(isEdit ? { id: booking.id } : {}),
       ...form,
-      serviceId:        vehicleEntries[0]?.serviceId ?? '',
+      serviceId:        selectedSvcIds[0] ?? '',
       vehiclesServices,
       price:            totalPrice,
       customItems:      cleanItems,
+      employeeIds:      selectedEmpIds,
+      empHours:         cleanEmpHours,
     })
     onClose()
   }
 
   if (!open) return null
 
-  const statusOptions = isEdit ? ['confirmed', 'pending', 'completed'] : ['confirmed', 'pending']
+  const statusOptions  = isEdit ? ['confirmed', 'pending', 'completed'] : ['confirmed', 'pending']
+  const enabledServices = services.filter(s => s.enabled !== false)
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -190,6 +210,9 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
               onChange={e => {
                 const picked = clients.find(c => c.id === e.target.value)
                 setForm(f => ({ ...f, client_id: e.target.value, client: picked?.name ?? '' }))
+                setVehicleId('')
+                setVehicleLabel('')
+                setUseManualVehicle(false)
               }}
               className="w-full rounded-lg border border-white/10 bg-[#0f1117] px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
             >
@@ -207,39 +230,201 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
             )}
           </section>
 
-          {/* Vehicles & Services */}
+          {/* Services — multi-select */}
           <section>
-            <div className="flex items-center justify-between mb-3">
-              <SectionLabel>Vehicles &amp; Services</SectionLabel>
-              <button
-                onClick={addEntry}
-                className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
-              >
-                <Plus size={11} />
-                Add Vehicle
-              </button>
-            </div>
+            <SectionLabel>Services</SectionLabel>
+            {enabledServices.length === 0 ? (
+              <p className="text-xs text-slate-500 italic">No services configured yet. Add them in Settings.</p>
+            ) : (
+              <div className="grid grid-cols-2 gap-1.5">
+                {enabledServices.map(s => {
+                  const on = selectedSvcIds.includes(s.id)
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => toggleService(s.id)}
+                      className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-all ${
+                        on
+                          ? 'border-blue-500/50 bg-blue-500/10 ring-1 ring-blue-500/30'
+                          : 'border-white/10 bg-white/5 hover:bg-white/10'
+                      }`}
+                    >
+                      <span className={`text-sm font-medium truncate ${on ? 'text-white' : 'text-slate-400'}`}>
+                        {s.name}
+                      </span>
+                      <span className={`shrink-0 ml-2 text-xs ${on ? 'text-blue-300' : 'text-slate-500'}`}>
+                        ${s.price}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
 
-            <div className="space-y-3">
-              {vehicleEntries.map((entry, idx) => (
-                <VehicleRow
-                  key={entry._id}
-                  entry={entry}
-                  index={idx}
-                  clientVehicles={clientVehicles}
-                  hasClient={!!form.client_id}
-                  services={services}
-                  canRemove={vehicleEntries.length > 1}
-                  onVehicleSelect={onVehicleSelect}
-                  onManualLabel={(_id, val) => updateEntry(_id, { vehicle_label: val })}
-                  onSwitchToDropdown={(_id) => updateEntry(_id, { useManual: false, vehicle_id: '', vehicle_label: '' })}
-                  onServiceSelect={onServiceSelect}
-                  onPriceChange={(_id, val) => updateEntry(_id, { price: val })}
-                  onRemove={removeEntry}
-                />
-              ))}
-            </div>
+            {/* Editable prices for selected services */}
+            {selectedSvcIds.length > 0 && (
+              <div className="mt-3 space-y-2">
+                <p className="text-xs text-slate-500 mb-1">Adjust prices if needed:</p>
+                {selectedSvcIds.map(id => {
+                  const svc = services.find(s => s.id === id)
+                  return (
+                    <div key={id} className="flex items-center gap-2">
+                      <span className="flex-1 text-sm text-slate-300 truncate">{svc?.name ?? id}</span>
+                      <div className="relative w-24 shrink-0">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">$</span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={svcPrices[id] ?? ''}
+                          onChange={e => setSvcPrices(prev => ({ ...prev, [id]: e.target.value }))}
+                          placeholder={String(svc?.price ?? 0)}
+                          className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-6 pr-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                        />
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </section>
+
+          {/* Vehicle (optional) */}
+          <section>
+            <SectionLabel>
+              Vehicle <span className="normal-case font-normal text-slate-600">(optional)</span>
+            </SectionLabel>
+            {form.client_id && !useManualVehicle ? (
+              <select
+                value={vehicleId}
+                onChange={e => {
+                  if (e.target.value === '__manual__') {
+                    setUseManualVehicle(true)
+                    setVehicleId('')
+                    setVehicleLabel('')
+                  } else {
+                    setVehicleId(e.target.value)
+                    const v = clientVehicles.find(cv => cv.id === e.target.value)
+                    setVehicleLabel(v ? [v.year, v.make, v.model].filter(Boolean).join(' ') : '')
+                  }
+                }}
+                className="w-full rounded-lg border border-white/10 bg-[#0f1117] px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+              >
+                <option value="">No vehicle selected</option>
+                {clientVehicles.map(v => (
+                  <option key={v.id} value={v.id} className="bg-[#1a1d2e]">
+                    {[v.year, v.make, v.model].filter(Boolean).join(' ')}{v.color ? ` · ${v.color}` : ''}
+                  </option>
+                ))}
+                <option value="__manual__" className="bg-[#1a1d2e] text-slate-400">
+                  {clientVehicles.length === 0 ? 'Enter vehicle manually…' : '+ Enter manually…'}
+                </option>
+              </select>
+            ) : (
+              <div className="space-y-1">
+                <input
+                  type="text"
+                  value={vehicleLabel}
+                  onChange={e => setVehicleLabel(e.target.value)}
+                  placeholder="e.g. 2022 Ford F-150"
+                  className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-600 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                />
+                {form.client_id && clientVehicles.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => { setUseManualVehicle(false); setVehicleLabel(''); setVehicleId('') }}
+                    className="text-xs text-slate-500 hover:text-blue-400 transition-colors"
+                  >
+                    ← Choose from saved vehicles
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* Assigned Employees (optional) */}
+          {employees.filter(e => e.active).length > 0 && (
+            <section>
+              <SectionLabel>
+                Assigned Employees <span className="normal-case font-normal text-slate-600">(optional)</span>
+              </SectionLabel>
+              <div className="flex flex-wrap gap-2">
+                {employees.filter(e => e.active).map(e => {
+                  const on = selectedEmpIds.includes(e.id)
+                  return (
+                    <button
+                      key={e.id}
+                      type="button"
+                      onClick={() => setSelectedEmpIds(prev =>
+                        prev.includes(e.id) ? prev.filter(id => id !== e.id) : [...prev, e.id]
+                      )}
+                      className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
+                        on
+                          ? 'border-teal-500/50 bg-teal-500/10 text-teal-300 ring-1 ring-teal-500/30'
+                          : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold shrink-0 ${
+                        on ? 'bg-teal-500 text-white' : 'bg-white/10 text-slate-500'
+                      }`}>
+                        {empInitials(e.name)}
+                      </span>
+                      <span>{e.name.split(' ')[0]}</span>
+                      {e.role && <span className={`${on ? 'text-teal-500' : 'text-slate-600'}`}>· {e.role}</span>}
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Hours Worked (per assigned employee) */}
+          {selectedEmpIds.length > 0 && (
+            <section>
+              <SectionLabel>
+                Hours Worked <span className="normal-case font-normal text-slate-600">(optional)</span>
+              </SectionLabel>
+              <div className="space-y-2">
+                {selectedEmpIds.map(empId => {
+                  const emp = employees.find(e => e.id === empId)
+                  if (!emp) return null
+                  const hrs     = Number(empHours[empId]) || 0
+                  const payCalc = emp.pay_type === 'hourly' && hrs > 0
+                    ? `$${(hrs * (emp.pay_rate ?? 0)).toFixed(2)}`
+                    : emp.pay_type === 'per_job' && totalPrice > 0
+                    ? `$${(totalPrice * ((emp.pay_rate ?? 0) / 100)).toFixed(2)} (${emp.pay_rate}%)`
+                    : null
+                  return (
+                    <div key={empId} className="flex items-center gap-3">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-500/10 text-[10px] font-bold text-teal-400">
+                        {empInitials(emp.name)}
+                      </span>
+                      <span className="flex-1 min-w-0 text-sm text-slate-300 truncate">{emp.name.split(' ')[0]}</span>
+                      {emp.pay_type === 'hourly' ? (
+                        <div className="relative w-28 shrink-0">
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.25"
+                            value={empHours[empId] ?? ''}
+                            onChange={e => setEmpHours(prev => ({ ...prev, [empId]: e.target.value }))}
+                            placeholder="0.0"
+                            className="w-full rounded-lg border border-white/10 bg-white/5 py-1.5 pl-3 pr-9 text-sm text-white placeholder-slate-600 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                          />
+                          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">hrs</span>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-500 shrink-0">commission</span>
+                      )}
+                      {payCalc && (
+                        <span className="text-xs font-medium text-teal-400 shrink-0 w-16 text-right">{payCalc}</span>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          )}
 
           {/* Date */}
           <section>
@@ -248,8 +433,18 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
               type="date"
               value={form.date}
               onChange={e => set('date', e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]"
+              className={`w-full rounded-lg border px-3 py-2 text-sm text-white outline-none [color-scheme:dark] ${
+                dateBlocked
+                  ? 'border-red-500/40 bg-red-500/5 focus:border-red-500/60'
+                  : 'border-white/10 bg-white/5 focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30'
+              }`}
             />
+            {dateBlocked && (
+              <div className="mt-2 flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2">
+                <Ban size={13} className="shrink-0 text-red-400" />
+                <p className="text-xs text-red-400">This date is blocked — time off / unavailable.</p>
+              </div>
+            )}
           </section>
 
           {/* Time */}
@@ -355,13 +550,12 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
         <div className="shrink-0 border-t border-white/10 bg-dark-surface px-6 pt-4 pb-5">
           {totalPrice > 0 && (
             <div className="mb-4 space-y-1.5 text-sm">
-              {vehicleEntries.filter(e => e.serviceId && Number(e.price) > 0).map(e => {
-                const svcName = services.find(s => s.id === e.serviceId)?.name ?? e.serviceId
-                const vehicleLabel = e.vehicle_label || (e.vehicle_id ? '' : 'Vehicle')
+              {selectedSvcIds.filter(id => Number(svcPrices[id]) > 0).map(id => {
+                const svc = services.find(s => s.id === id)
                 return (
-                  <div key={e._id} className="flex justify-between text-slate-400">
-                    <span className="truncate pr-4">{[vehicleLabel, svcName].filter(Boolean).join(' — ')}</span>
-                    <span className="shrink-0">${Number(e.price) || 0}</span>
+                  <div key={id} className="flex justify-between text-slate-400">
+                    <span className="truncate pr-4">{svc?.name ?? id}</span>
+                    <span className="shrink-0">${Number(svcPrices[id]) || 0}</span>
                   </div>
                 )
               })}
@@ -396,97 +590,6 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
       </div>
     </div>,
     document.body,
-  )
-}
-
-// ── Vehicle row sub-component ─────────────────────────────────────────────────
-function VehicleRow({ entry, index, clientVehicles, hasClient, services, canRemove,
-  onVehicleSelect, onManualLabel, onSwitchToDropdown, onServiceSelect, onPriceChange, onRemove }) {
-
-  const showDropdown = hasClient && !entry.useManual
-
-  return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 space-y-2.5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <Car size={12} className="text-slate-500" />
-          <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
-            Vehicle {index + 1}
-          </span>
-        </div>
-        {canRemove && (
-          <button
-            onClick={() => onRemove(entry._id)}
-            className="rounded-lg p-1 text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-colors"
-          >
-            <X size={13} />
-          </button>
-        )}
-      </div>
-
-      {/* Vehicle selector */}
-      {showDropdown ? (
-        <select
-          value={entry.vehicle_id || ''}
-          onChange={e => onVehicleSelect(entry._id, e.target.value)}
-          className="w-full rounded-lg border border-white/10 bg-[#0f1117] px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
-        >
-          <option value="" className="text-slate-500">Select vehicle…</option>
-          {clientVehicles.map(v => (
-            <option key={v.id} value={v.id} className="bg-[#1a1d2e]">
-              {[v.year, v.make, v.model].filter(Boolean).join(' ')}
-              {v.color ? ` · ${v.color}` : ''}
-            </option>
-          ))}
-          <option value="__manual__" className="bg-[#1a1d2e] text-slate-400">
-            {clientVehicles.length === 0 ? 'Enter vehicle manually…' : '+ Enter manually…'}
-          </option>
-        </select>
-      ) : (
-        <div className="space-y-1">
-          <input
-            type="text"
-            value={entry.vehicle_label}
-            onChange={e => onManualLabel(entry._id, e.target.value)}
-            placeholder="e.g. 2022 Ford F-150 (optional)"
-            className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-600 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
-          />
-          {hasClient && clientVehicles.length > 0 && (
-            <button
-              onClick={() => onSwitchToDropdown(entry._id)}
-              className="text-xs text-slate-500 hover:text-blue-400 transition-colors"
-            >
-              ← Choose from saved vehicles
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Service + Price row */}
-      <div className="flex gap-2">
-        <select
-          value={entry.serviceId}
-          onChange={e => onServiceSelect(entry._id, e.target.value)}
-          className="flex-1 min-w-0 rounded-lg border border-white/10 bg-[#0f1117] px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
-        >
-          <option value="" disabled className="text-slate-500">Service…</option>
-          {services.filter(s => s.enabled).map(s => (
-            <option key={s.id} value={s.id} className="bg-[#1a1d2e]">{s.name}</option>
-          ))}
-        </select>
-        <div className="relative w-24 shrink-0">
-          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">$</span>
-          <input
-            type="number"
-            min="0"
-            value={entry.price}
-            onChange={e => onPriceChange(entry._id, e.target.value)}
-            placeholder="0"
-            className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-6 pr-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
-          />
-        </div>
-      </div>
-    </div>
   )
 }
 

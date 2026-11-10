@@ -3,7 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import {
   LayoutDashboard, FileText, CalendarDays, Users,
-  Receipt, Package, Settings, MoreHorizontal, X,
+  UserCheck, Receipt, Package, Settings, MoreHorizontal, X,
 } from 'lucide-react'
 
 const PRIMARY = [
@@ -14,9 +14,10 @@ const PRIMARY = [
 ]
 
 const MORE_ITEMS = [
-  { to: '/expenses',  label: 'Expenses',  icon: Receipt,  color: 'text-rose-400'   },
-  { to: '/inventory', label: 'Inventory', icon: Package,  color: 'text-orange-400' },
-  { to: '/settings',  label: 'Settings',  icon: Settings, color: 'text-slate-400'  },
+  { to: '/employees', label: 'Employees', icon: UserCheck, color: 'text-teal-400'   },
+  { to: '/expenses',  label: 'Expenses',  icon: Receipt,   color: 'text-rose-400'   },
+  { to: '/inventory', label: 'Inventory', icon: Package,   color: 'text-orange-400' },
+  { to: '/settings',  label: 'Settings',  icon: Settings,  color: 'text-slate-400'  },
 ]
 
 export default function BottomNav() {

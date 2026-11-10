@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, Fragment } from 'react'
 import { createPortal } from 'react-dom'
-import { CalendarDays, List, Plus, Search, Trash2, CheckCircle2, FileDown, Send, Camera, AlertTriangle, RefreshCw, Pencil, ClipboardList, Play, Square, Clock, Timer, RotateCcw, MoreHorizontal, X } from 'lucide-react'
+import { CalendarDays, List, Plus, Search, Trash2, CheckCircle2, FileDown, Send, Camera, AlertTriangle, RefreshCw, Pencil, ClipboardList, Play, Square, Clock, Timer, RotateCcw, MoreHorizontal, X, UserCheck } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import BookingSlideOver from '../components/bookings/BookingSlideOver'
 import ConditionReportModal from '../components/bookings/ConditionReportModal'
@@ -25,29 +25,57 @@ const STATUS_CONFIG = {
   completed: { dot: 'bg-emerald-400', text: 'text-emerald-400', bg: 'bg-emerald-400/10', label: 'Completed' },
 }
 
+// Returns all service names for a booking, preferring vehicles_services over the single service field
+function bookingServiceNames(booking, services) {
+  const vs = booking.vehicles_services
+  if (vs?.length > 0) {
+    return vs.map(v => resolveServiceName(v.service_id, services)).join(', ')
+  }
+  return resolveServiceName(booking.serviceId, services)
+}
+
 // ─── Query function ───────────────────────────────────────────────────────────
 function photoUrl(path) {
   return supabase.storage.from('job-photos').getPublicUrl(path).data.publicUrl
 }
 
 async function fetchBookingsPage(userId) {
-  const [bookRes, clientsRes, photosRes, crRes] = await Promise.all([
-    supabase.from('bookings').select('id, user_id, client_id, vehicle_id, service, date, time, status, price, tip, notes, created_at, vehicles_services, job_started_at, job_ended_at, job_duration_minutes, clients(name)').eq('user_id', userId).order('date').order('time'),
+  const todayStr = new Date().toISOString().split('T')[0]
+  const [bookRes, clientsRes, photosRes, crRes, overridesRes, empRes, bkEmpRes] = await Promise.all([
+    supabase.from('bookings').select('id, user_id, client_id, vehicle_id, service, date, time, status, price, tip, notes, custom_items, created_at, vehicles_services, job_started_at, job_ended_at, job_duration_minutes, clients(name)').eq('user_id', userId).order('date').order('time'),
     supabase.from('clients').select('id, name, address, city, state, zip').eq('user_id', userId).order('name'),
     supabase.from('job_photos').select('id, booking_id, photo_url, photo_type, caption, created_at').eq('user_id', userId).order('created_at'),
     supabase.from('condition_reports').select('booking_id').eq('user_id', userId),
+    supabase.from('availability_overrides').select('date_start, date_end').eq('user_id', userId).gte('date_end', todayStr),
+    supabase.from('employees').select('id, name, role, pay_type, pay_rate, active').eq('user_id', userId).order('name'),
+    supabase.from('booking_employees').select('booking_id, employee_id, hours_worked').eq('user_id', userId),
   ])
   if (bookRes.error) throw new Error('Bookings fetch failed')
+
   const byBooking = {}
   for (const p of photosRes.data ?? []) {
     if (!byBooking[p.booking_id]) byBooking[p.booking_id] = []
     byBooking[p.booking_id].push({ ...p, src: photoUrl(p.photo_url) })
   }
+
+  const assignmentMap = {} // { [booking_id]: { ids: string[], hours: { [emp_id]: number } } }
+  for (const a of bkEmpRes.data ?? []) {
+    if (!assignmentMap[a.booking_id]) assignmentMap[a.booking_id] = { ids: [], hours: {} }
+    assignmentMap[a.booking_id].ids.push(a.employee_id)
+    if (a.hours_worked != null) assignmentMap[a.booking_id].hours[a.employee_id] = a.hours_worked
+  }
+
   return {
-    bookings:          (bookRes.data ?? []).map(normalize),
-    clients:           clientsRes.data ?? [],
-    photosByBooking:   byBooking,
-    conditionReportIds: new Set((crRes.data ?? []).map(r => r.booking_id)),
+    bookings: (bookRes.data ?? []).map(row => ({
+      ...normalize(row),
+      assignedEmployeeIds: assignmentMap[row.id]?.ids  ?? [],
+      empHours:            assignmentMap[row.id]?.hours ?? {},
+    })),
+    clients:             clientsRes.data ?? [],
+    photosByBooking:     byBooking,
+    conditionReportIds:  new Set((crRes.data ?? []).map(r => r.booking_id)),
+    blockedRanges:       overridesRes.data ?? [],
+    employees:           empRes.data ?? [],
   }
 }
 
@@ -128,7 +156,7 @@ function TimerManageModal({ booking, services, onSave, onReset, onClose }) {
 
   if (!booking) return null
 
-  const svcName    = resolveServiceName(booking.serviceId, services)
+  const svcName    = bookingServiceNames(booking, services)
   const hasEnd     = !!booking.job_ended_at
   const startMs    = startVal ? new Date(startVal).getTime() : null
   const endMs      = endVal   ? new Date(endVal).getTime()   : null
@@ -223,7 +251,7 @@ function ManualDurationModal({ booking, services, onSave, onReset, onClose }) {
 
   if (!booking) return null
 
-  const svcName    = resolveServiceName(booking.serviceId, services)
+  const svcName    = bookingServiceNames(booking, services)
   const totalMins  = (parseInt(hours) || 0) * 60 + (parseInt(minutes) || 0)
   const canSave    = totalMins > 0
   const hasExisting = !!booking.job_duration_minutes
@@ -326,7 +354,7 @@ function BookingActionsSheet({
   const manualDur    = !booking.job_started_at && !!booking.job_duration_minutes
   const anyTimerData = timerRunning || timerEnded || manualDur
   const noTimerAtAll = !booking.job_started_at && !booking.job_duration_minutes
-  const svcName      = resolveServiceName(booking.serviceId, services)
+  const svcName      = bookingServiceNames(booking, services)
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex flex-col justify-end">
@@ -412,7 +440,7 @@ function CompleteWithTipModal({ booking, services, onConfirm, onCancel }) {
   const [tip, setTip] = useState('')
   useEffect(() => { if (booking) setTip('') }, [booking])
   if (!booking) return null
-  const svcName = resolveServiceName(booking.serviceId, services)
+  const svcName = bookingServiceNames(booking, services)
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onCancel} />
@@ -522,6 +550,8 @@ export default function Bookings() {
   const clients            = data?.clients            ?? []
   const photosByBooking    = data?.photosByBooking    ?? {}
   const conditionReportIds = data?.conditionReportIds ?? new Set()
+  const blockedRanges      = data?.blockedRanges      ?? []
+  const employees          = data?.employees          ?? []
 
   const [formOpen,       setFormOpen]       = useState(false)
   const [editingBooking, setEditingBooking] = useState(null)
@@ -742,13 +772,15 @@ export default function Bookings() {
   const updateBooking = async (data) => {
     setBookings(prev => prev.map(b => b.id === data.id ? {
       ...b,
-      serviceId:         data.serviceId,
-      vehicles_services: data.vehiclesServices ?? b.vehicles_services,
-      date:              data.date,
-      time:              data.time?.slice(0, 5) ?? data.time,
-      status:            data.status,
-      price:             data.price,
-      notes:             data.notes,
+      serviceId:           data.serviceId,
+      vehicles_services:   data.vehiclesServices ?? b.vehicles_services,
+      date:                data.date,
+      time:                data.time?.slice(0, 5) ?? data.time,
+      status:              data.status,
+      price:               data.price,
+      notes:               data.notes,
+      assignedEmployeeIds: data.employeeIds ?? [],
+      empHours:            data.empHours ?? {},
     } : b))
     const { error } = await supabase
       .from('bookings')
@@ -760,16 +792,28 @@ export default function Bookings() {
         status:            data.status,
         price:             data.price,
         notes:             data.notes,
+        custom_items:      data.customItems ?? [],
       })
       .eq('id', data.id)
-    if (error) {
-      console.error('[Bookings] update failed:', error)
+    if (error) { console.error('[Bookings] update failed:', error); return }
+
+    // Replace employee assignments (with hours)
+    await supabase.from('booking_employees').delete().eq('booking_id', data.id).eq('user_id', user.id)
+    if (data.employeeIds?.length > 0) {
+      await supabase.from('booking_employees').insert(
+        data.employeeIds.map(empId => ({
+          booking_id:   data.id,
+          employee_id:  empId,
+          user_id:      user.id,
+          hours_worked: data.empHours?.[empId] ?? null,
+        }))
+      )
     }
   }
 
   const addBooking = async (data) => {
     const tempId     = `temp-${Date.now()}`
-    const optimistic = { id: tempId, ...data }
+    const optimistic = { id: tempId, ...data, assignedEmployeeIds: data.employeeIds ?? [], empHours: data.empHours ?? {} }
     setBookings(prev => [...prev, optimistic])
 
     const { data: row, error } = await supabase
@@ -784,8 +828,9 @@ export default function Bookings() {
         notes:             data.notes || null,
         status:            data.status,
         price:             data.price,
+        custom_items:      data.customItems ?? [],
       })
-      .select('id, user_id, client_id, vehicle_id, service, date, time, status, price, tip, notes, created_at, vehicles_services, job_started_at, job_ended_at, job_duration_minutes, clients(name)')
+      .select('id, user_id, client_id, vehicle_id, service, date, time, status, price, tip, notes, custom_items, created_at, vehicles_services, job_started_at, job_ended_at, job_duration_minutes, clients(name)')
       .single()
 
     if (error) {
@@ -793,7 +838,22 @@ export default function Bookings() {
       setBookings(prev => prev.filter(b => b.id !== tempId))
       return
     }
-    setBookings(prev => prev.map(b => b.id === tempId ? normalize(row) : b))
+    // Save employee assignments (with hours)
+    if (data.employeeIds?.length > 0) {
+      await supabase.from('booking_employees').insert(
+        data.employeeIds.map(empId => ({
+          booking_id:   row.id,
+          employee_id:  empId,
+          user_id:      user.id,
+          hours_worked: data.empHours?.[empId] ?? null,
+        }))
+      )
+    }
+
+    setBookings(prev => prev.map(b => b.id === tempId
+      ? { ...normalize(row), assignedEmployeeIds: data.employeeIds ?? [], empHours: data.empHours ?? {} }
+      : b,
+    ))
     queryClient.invalidateQueries({ queryKey: ['dashboard', user.id] })
 
     // Fire-and-forget: add to Google Calendar if connected
@@ -1010,7 +1070,10 @@ export default function Bookings() {
                             </div>
                           </td>
                           <td className="px-5 py-3.5 text-slate-400">
-                            <ServiceCell booking={b} services={services} />
+                            <div className="space-y-1">
+                              <ServiceCell booking={b} services={services} />
+                              <EmployeeChip booking={b} employees={employees} />
+                            </div>
                           </td>
                           <td className="px-5 py-3.5 text-slate-400 whitespace-nowrap">{formatDate(b.date)}</td>
                           <td className="px-5 py-3.5 text-slate-400 whitespace-nowrap">{formatTime(b.time)}</td>
@@ -1177,6 +1240,11 @@ export default function Bookings() {
                             <p className="text-xs text-slate-500">
                               <ServiceCell booking={b} services={services} />
                             </p>
+                            {b.assignedEmployeeIds?.length > 0 && (
+                              <div className="mt-1">
+                                <EmployeeChip booking={b} employees={employees} />
+                              </div>
+                            )}
                           </div>
                         </div>
                         <div className="shrink-0 text-right">
@@ -1258,7 +1326,9 @@ export default function Bookings() {
         onSave={handleSave}
         clients={clients}
         services={services}
+        employees={employees}
         booking={editingBooking}
+        blockedRanges={blockedRanges}
       />
       <JobPhotosModal booking={photosBooking} onClose={() => setPhotosBooking(null)} onPhotosChange={handlePhotosChange} />
       <ConditionReportModal
@@ -1346,15 +1416,28 @@ export default function Bookings() {
 
 function ServiceCell({ booking, services }) {
   const vs = booking.vehicles_services
-  const main = resolveServiceName(booking.serviceId, services)
-  if (!vs || vs.length <= 1) return main
-  const extra = vs.length - 1
-  return (
-    <span>
-      {main}
-      <span className="ml-1.5 text-slate-500">
-        + {extra} more vehicle{extra !== 1 ? 's' : ''}
+  if (vs?.length > 1) {
+    const first = resolveServiceName(vs[0].service_id, services)
+    const extra = vs.length - 1
+    return (
+      <span>
+        {first}
+        <span className="ml-1.5 text-slate-500">+{extra} more</span>
       </span>
+    )
+  }
+  if (vs?.length === 1) return <span>{resolveServiceName(vs[0].service_id, services)}</span>
+  return <span>{resolveServiceName(booking.serviceId, services)}</span>
+}
+
+function EmployeeChip({ booking, employees }) {
+  const ids = booking.assignedEmployeeIds
+  if (!ids?.length) return null
+  const names = ids.map(id => employees.find(e => e.id === id)?.name?.split(' ')[0] ?? '?').filter(Boolean)
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-teal-500/20 bg-teal-500/5 px-2 py-0.5 text-[10px] font-medium text-teal-400">
+      <UserCheck size={9} />
+      {names.slice(0, 2).join(', ')}{names.length > 2 ? ` +${names.length - 2}` : ''}
     </span>
   )
 }

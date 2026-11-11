@@ -45,7 +45,7 @@ export default function PublicEstimate() {
       if (error || !est) { setPageState('notfound'); return }
 
       const [{ data: prof }, { data: svcs }] = await Promise.all([
-        supabase.from('profiles').select('business_name, full_name, phone').eq('id', est.user_id).maybeSingle(),
+        supabase.from('public_profiles').select('business_name, full_name, phone').eq('id', est.user_id).maybeSingle(),
         supabase.from('services').select('id, name, price').eq('user_id', est.user_id),
       ])
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { User, Bell, CreditCard, Link as LinkIcon, ChevronRight, Check, Zap, Globe, Copy, CheckCheck, Star, Tag, Plus, Trash2, Pencil, Calendar, X as XIcon, RefreshCw, CalendarDays, CalendarOff } from 'lucide-react'
+import { User, Bell, CreditCard, Link as LinkIcon, ChevronRight, Check, Zap, Globe, Copy, CheckCheck, Star, Tag, Plus, Trash2, Pencil, Calendar, X as XIcon, RefreshCw, CalendarDays, CalendarOff, Calculator } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
@@ -8,6 +8,7 @@ import { isProFeatureGated } from '../lib/planLimits'
 import UpgradeModal from '../components/common/UpgradeModal'
 import { getStoredToken, storeToken, clearToken } from '../lib/googleCalendar'
 import { useServices } from '../contexts/ServicesContext'
+import { calcQuote, resolveQuoteSettings, SIZE_OPTIONS, CONDITION_OPTIONS, formatMoney } from '../lib/quote'
 
 const NOTIF_DEFAULTS = {
   new_booking:       true,
@@ -93,6 +94,12 @@ export default function Settings() {
   const [savingOverride,  setSavingOverride]  = useState(false)
   const [overrideErr,     setOverrideErr]     = useState(null)
 
+  // Instant quote pricing. Number fields are kept as strings while editing.
+  const [quoteForm,   setQuoteForm]   = useState(null)
+  const [savingQuote, setSavingQuote] = useState(false)
+  const [quoteSaved,  setQuoteSaved]  = useState(false)
+  const [quoteErr,    setQuoteErr]    = useState(null)
+
   // Load Google Identity Services script once
   useEffect(() => {
     if (document.querySelector('script[src="https://accounts.google.com/gsi/client"]')) {
@@ -122,6 +129,35 @@ export default function Settings() {
     },
     enabled: !!user,
   })
+
+  // Quote settings are fetched on their own so the rest of Settings still loads
+  // if the quote_settings column has not been added to the database yet.
+  const { data: quoteData, isError: quoteUnavailable } = useQuery({
+    queryKey: ['quote-settings', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('quote_settings')
+        .eq('id', user.id)
+        .maybeSingle()
+      if (error) throw error
+      return { settings: resolveQuoteSettings(data?.quote_settings) }
+    },
+    enabled: !!user,
+    retry: false,
+  })
+
+  const quoteInitialised = useRef(false)
+  useEffect(() => {
+    if (!quoteData || quoteInitialised.current) return
+    quoteInitialised.current = true
+    const { settings } = quoteData
+    setQuoteForm({
+      enabled:         settings.enabled,
+      size_surcharges: Object.fromEntries(SIZE_OPTIONS.map(o => [o.id, String(settings.size_surcharges[o.id])])),
+      condition_pct:   Object.fromEntries(CONDITION_OPTIONS.map(o => [o.id, String(settings.condition_pct[o.id])])),
+    })
+  }, [quoteData])
 
   // Initialise form fields from cached/fetched profile — once per mount only,
   // so background refetches don't overwrite in-progress edits.
@@ -266,6 +302,37 @@ export default function Settings() {
       queryClient.invalidateQueries({ queryKey: ['profile', user.id] })
     }
     setSavingReview(false)
+  }
+
+  const setQuoteField = (group, id, value) => {
+    setQuoteErr(null)
+    setQuoteForm(f => ({ ...f, [group]: { ...f[group], [id]: value } }))
+  }
+
+  const handleQuoteSave = async () => {
+    const fields = [
+      ...SIZE_OPTIONS.map(o      => ({ label: o.label, value: quoteForm.size_surcharges[o.id] })),
+      ...CONDITION_OPTIONS.map(o => ({ label: `${o.label} condition`, value: quoteForm.condition_pct[o.id] })),
+    ]
+    const bad = fields.find(f => f.value === '' || !Number.isFinite(Number(f.value)) || Number(f.value) < 0)
+    if (bad) {
+      setQuoteErr(`${bad.label}: enter 0 or a positive number.`)
+      return
+    }
+    setSavingQuote(true)
+    setQuoteErr(null)
+    const settings = resolveQuoteSettings(quoteForm)
+    const { error } = await supabase
+      .from('profiles')
+      .upsert({ id: user.id, quote_settings: settings })
+    if (error) {
+      setQuoteErr('Save failed. Please try again.')
+    } else {
+      setQuoteSaved(true)
+      setTimeout(() => setQuoteSaved(false), 2500)
+      queryClient.invalidateQueries({ queryKey: ['quote-settings', user.id] })
+    }
+    setSavingQuote(false)
   }
 
   const handleScheduleSave = async () => {
@@ -919,6 +986,118 @@ export default function Settings() {
               {svcErr && <p className="text-xs text-red-400">{svcErr}</p>}
             </div>
           </div>
+        </div>
+      </Card>
+
+      {/* Instant Quote Pricing */}
+      <Card icon={Calculator} title="Instant Quote Pricing">
+        <div className="px-6 py-4 space-y-5">
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Customers pick their vehicle size and condition on your booking page and see a price right away.
+            Set how much each one adds to your service prices.
+          </p>
+
+          {quoteUnavailable ? (
+            <p className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-3.5 py-2.5 text-xs text-amber-400">
+              Instant quotes aren't set up on this account yet.
+            </p>
+          ) : !quoteForm ? (
+            <p className="text-xs text-slate-500">Loading…</p>
+          ) : (
+            <>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-slate-300">Show instant quotes on my booking page</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={quoteForm.enabled}
+                  aria-label="Show instant quotes on my booking page"
+                  onClick={() => { setQuoteErr(null); setQuoteForm(f => ({ ...f, enabled: !f.enabled })) }}
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${quoteForm.enabled ? 'bg-blue-600' : 'bg-white/10'}`}
+                >
+                  <span
+                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${quoteForm.enabled ? 'translate-x-4' : 'translate-x-0.5'}`}
+                  />
+                </button>
+              </div>
+
+              <div className={quoteForm.enabled ? '' : 'opacity-40'}>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Vehicle size (added once per booking)</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {SIZE_OPTIONS.map(o => (
+                    <label key={o.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+                      <span className="text-sm text-slate-300">{o.label}</span>
+                      <span className="flex items-center gap-1 text-sm text-slate-500">
+                        +$
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          inputMode="decimal"
+                          value={quoteForm.size_surcharges[o.id]}
+                          onChange={e => setQuoteField('size_surcharges', o.id, e.target.value)}
+                          disabled={!quoteForm.enabled}
+                          className="w-16 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-right text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                        />
+                      </span>
+                    </label>
+                  ))}
+                </div>
+
+                <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wider text-slate-500">Condition (percent added to services)</p>
+                <div className="space-y-2">
+                  {CONDITION_OPTIONS.map(o => (
+                    <label key={o.id} className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+                      <span>
+                        <span className="block text-sm text-slate-300">{o.label}</span>
+                        <span className="block text-xs text-slate-500">{o.hint}</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1 text-sm text-slate-500">
+                        +
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          inputMode="decimal"
+                          value={quoteForm.condition_pct[o.id]}
+                          onChange={e => setQuoteField('condition_pct', o.id, e.target.value)}
+                          disabled={!quoteForm.enabled}
+                          className="w-16 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-right text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                        />
+                        %
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {quoteForm.enabled && (() => {
+                const example = calcQuote({
+                  services:    [{ id: 'example', name: 'Example', price: 250 }],
+                  sizeId:      'suv',
+                  conditionId: 'heavy',
+                  settings:    resolveQuoteSettings(quoteForm),
+                })
+                return (
+                  <p className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs text-slate-400">
+                    Example: a $250 service on an SUV in heavy condition quotes at{' '}
+                    <span className="font-semibold text-white">{formatMoney(example.total)}</span>.
+                  </p>
+                )
+              })()}
+
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handleQuoteSave}
+                  disabled={savingQuote}
+                  className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {quoteSaved ? <><CheckCheck size={13} />Saved</> : savingQuote ? 'Saving…' : 'Save Quote Pricing'}
+                </button>
+                {quoteErr && <p className="text-xs text-red-400">{quoteErr}</p>}
+              </div>
+            </>
+          )}
         </div>
       </Card>
 

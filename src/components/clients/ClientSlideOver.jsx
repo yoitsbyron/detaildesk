@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
 const inputCls =
-  'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30'
+  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30'
 
 const EMPTY_FORM = {
   name:    '',
@@ -76,21 +76,21 @@ export default function ClientSlideOver({ open, onClose, onSave, client = null }
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
-      <div className="relative flex h-full w-full md:w-[500px] flex-col bg-dark-surface border-l border-white/10 shadow-2xl animate-slide-in-right">
+      <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm animate-fade-in" onClick={onClose} />
+      <div className="relative flex h-full w-full md:w-[500px] flex-col bg-surface border-l border-line shadow-2xl animate-slide-in-right">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-white/10 px-6 py-5 shrink-0">
+        <div className="flex items-start justify-between border-b border-line px-6 py-5 shrink-0">
           <div>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-ink">
               {isEdit ? 'Edit Client' : 'Add Client'}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-muted">
               {isEdit ? 'Update contact details or add a vehicle.' : 'Add a new client to your CRM.'}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-white/5 hover:text-slate-300 transition-colors"
+            className="rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink transition-colors"
           >
             <X size={18} />
           </button>
@@ -119,7 +119,7 @@ export default function ClientSlideOver({ open, onClose, onSave, client = null }
           </section>
 
           <section>
-            <SectionLabel>Address <span className="normal-case font-normal text-slate-600">(optional)</span></SectionLabel>
+            <SectionLabel>Address <span className="normal-case font-normal text-muted">(optional)</span></SectionLabel>
             <div className="space-y-3">
               <Field label="Street">
                 <input type="text" value={form.address} onChange={e => set('address', e.target.value)} placeholder="123 Main St" className={inputCls} />
@@ -143,7 +143,7 @@ export default function ClientSlideOver({ open, onClose, onSave, client = null }
           <section>
             <SectionLabel>
               {isEdit ? 'Add a Vehicle' : 'Vehicle'}{' '}
-              <span className="normal-case font-normal text-slate-600">(optional)</span>
+              <span className="normal-case font-normal text-muted">(optional)</span>
             </SectionLabel>
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
@@ -166,25 +166,25 @@ export default function ClientSlideOver({ open, onClose, onSave, client = null }
                 </Field>
               </div>
               {!hasVehicle && (
-                <p className="text-xs text-slate-600 italic">Fill in Make to add a vehicle record.</p>
+                <p className="text-xs text-muted italic">Fill in Make to add a vehicle record.</p>
               )}
             </div>
           </section>
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 border-t border-white/10 bg-dark-surface px-6 pt-4 pb-5">
+        <div className="shrink-0 border-t border-line bg-surface px-6 pt-4 pb-5">
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors"
+              className="flex-1 rounded-lg border border-line bg-canvas py-2.5 text-sm font-medium text-ink hover:bg-ink/5 transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={!canSave}
-              className="flex-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-all disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isEdit ? 'Save Changes' : 'Add Client'}
             </button>
@@ -197,13 +197,13 @@ export default function ClientSlideOver({ open, onClose, onSave, client = null }
 }
 
 function SectionLabel({ children }) {
-  return <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{children}</p>
+  return <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">{children}</p>
 }
 function Field({ label, required, children }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-slate-400">
-        {label}{required && <span className="ml-0.5 text-blue-400">*</span>}
+      <label className="mb-1 block text-xs font-medium text-ink-2">
+        {label}{required && <span className="ml-0.5 text-accent">*</span>}
       </label>
       {children}
     </div>

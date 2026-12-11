@@ -30,25 +30,25 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="mb-8 flex justify-center">
           <div className="flex items-center gap-2.5">
-            <Wordmark className="text-slate-900" size={34} />
+            <Wordmark className="text-ink" size={34} />
           </div>
         </div>
 
         {/* Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white px-8 py-8 shadow-sm">
+        <div className="rounded-card border border-line bg-white px-8 py-8 shadow-sm">
           <div className="mb-6">
-            <h1 className="text-xl font-semibold text-slate-900">Welcome back</h1>
-            <p className="mt-1 text-sm text-slate-500">Sign in to your account to continue.</p>
+            <h1 className="text-xl font-semibold text-ink">Welcome back</h1>
+            <p className="mt-1 text-sm text-muted">Sign in to your account to continue.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-600">
+              <label className="mb-1.5 block text-xs font-medium text-muted">
                 Email
               </label>
               <input
@@ -63,7 +63,7 @@ export default function Login() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-600">
+              <label className="mb-1.5 block text-xs font-medium text-muted">
                 Password
               </label>
               <input
@@ -78,7 +78,7 @@ export default function Login() {
             </div>
 
             {error && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-bad">
                 {error}
               </div>
             )}
@@ -86,7 +86,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-medium text-white hover:bg-accent-hover transition-colors disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading && <Loader2 size={15} className="animate-spin" />}
               {loading ? 'Signing in…' : 'Sign in'}
@@ -95,9 +95,9 @@ export default function Login() {
         </div>
 
         {/* Switch to signup */}
-        <p className="mt-5 text-center text-sm text-slate-500">
+        <p className="mt-5 text-center text-sm text-muted">
           Don't have an account?{' '}
-          <Link to="/signup" className="font-medium text-blue-600 hover:text-blue-700 hover:underline">
+          <Link to="/signup" className="font-medium text-accent hover:text-accent hover:underline">
             Create one
           </Link>
         </p>
@@ -107,7 +107,7 @@ export default function Login() {
 }
 
 const inputCls =
-  'w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition'
+  'w-full rounded-lg border border-line px-3 py-2.5 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent transition'
 
 function friendlyError(msg = '') {
   if (msg.toLowerCase().includes('invalid login'))  return 'Invalid email or password.'

@@ -55,16 +55,16 @@ export default function EstimateSlideOver({ open, onClose, onSave, clients = [],
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
-      <div className="relative flex h-full w-full md:w-[500px] flex-col bg-dark-surface border-l border-white/10 shadow-2xl animate-slide-in-right">
+      <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm animate-fade-in" onClick={onClose} />
+      <div className="relative flex h-full w-full md:w-[500px] flex-col bg-surface border-l border-line shadow-2xl animate-slide-in-right">
 
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-white/10 px-6 py-5 shrink-0">
+        <div className="flex items-start justify-between border-b border-line px-6 py-5 shrink-0">
           <div>
-            <h2 className="text-base font-semibold text-white">New Estimate</h2>
-            <p className="mt-0.5 text-xs text-slate-500">Build a quote — total updates live.</p>
+            <h2 className="text-base font-semibold text-ink">New Estimate</h2>
+            <p className="mt-0.5 text-xs text-muted">Build a quote — total updates live.</p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-500 hover:bg-white/5 hover:text-slate-300 transition-colors">
+          <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -75,18 +75,18 @@ export default function EstimateSlideOver({ open, onClose, onSave, clients = [],
           {/* Client */}
           <section>
             <SectionLabel>Client Info</SectionLabel>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">Client Name</label>
+            <label className="block text-xs font-medium text-ink-2 mb-1.5">Client Name</label>
             <select
               value={form.client_id}
               onChange={e => {
                 const picked = clients.find(c => c.id === e.target.value)
                 setForm(f => ({ ...f, client_id: e.target.value, client: picked?.name ?? '' }))
               }}
-              className="w-full rounded-lg border border-white/10 bg-[#0f1117] px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
             >
-              <option value="" disabled className="text-slate-500">Select a client…</option>
+              <option value="" disabled className="text-muted">Select a client…</option>
               {clients.map(c => (
-                <option key={c.id} value={c.id} className="bg-[#1a1d2e]">{c.name}</option>
+                <option key={c.id} value={c.id} className="bg-surface">{c.name}</option>
               ))}
             </select>
           </section>
@@ -101,12 +101,12 @@ export default function EstimateSlideOver({ open, onClose, onSave, clients = [],
                   onClick={() => set('carType', id)}
                   className={`rounded-xl border px-3 py-3 text-center transition-all ${
                     form.carType === id
-                      ? 'border-blue-500/50 bg-blue-500/10 ring-1 ring-blue-500/30'
-                      : 'border-white/10 bg-white/5 hover:bg-white/10'
+                      ? 'border-accent bg-accent-tint ring-1 ring-accent/30'
+                      : 'border-line bg-canvas hover:bg-ink/5'
                   }`}
                 >
-                  <p className={`text-sm font-semibold ${form.carType === id ? 'text-blue-300' : 'text-slate-300'}`}>{label}</p>
-                  <p className={`mt-0.5 text-xs ${form.carType === id ? 'text-blue-400/70' : 'text-slate-500'}`}>
+                  <p className={`text-sm font-semibold ${form.carType === id ? 'text-accent' : 'text-ink'}`}>{label}</p>
+                  <p className={`mt-0.5 text-xs ${form.carType === id ? 'text-accent' : 'text-muted'}`}>
                     {surcharge > 0 ? `+$${surcharge}` : 'Base'}
                   </p>
                 </button>
@@ -131,7 +131,7 @@ export default function EstimateSlideOver({ open, onClose, onSave, clients = [],
                 )
               })}
               {enabledServices.length === 0 && (
-                <p className="text-xs text-slate-500">No services configured. Add some in Settings.</p>
+                <p className="text-xs text-muted">No services configured. Add some in Settings.</p>
               )}
             </div>
           </section>
@@ -163,7 +163,7 @@ export default function EstimateSlideOver({ open, onClose, onSave, clients = [],
               <SectionLabel className="mb-0">Custom Items</SectionLabel>
               <button
                 onClick={addCustomItem}
-                className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                className="flex items-center gap-1 rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:bg-ink/5 hover:text-ink transition-colors"
               >
                 <Plus size={11} />
                 Add Item
@@ -171,7 +171,7 @@ export default function EstimateSlideOver({ open, onClose, onSave, clients = [],
             </div>
 
             {customItems.length === 0 ? (
-              <p className="text-xs text-slate-600 italic">No custom items. Use "Add Item" for one-off charges.</p>
+              <p className="text-xs text-muted italic">No custom items. Use "Add Item" for one-off charges.</p>
             ) : (
               <div className="space-y-2">
                 {customItems.map(item => (
@@ -181,22 +181,22 @@ export default function EstimateSlideOver({ open, onClose, onSave, clients = [],
                       value={item.name}
                       onChange={e => updateCustomItem(item._id, 'name', e.target.value)}
                       placeholder="Item name"
-                      className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-600 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                      className="flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                     />
                     <div className="relative w-24 shrink-0">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">$</span>
+                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted">$</span>
                       <input
                         type="number"
                         min="0"
                         value={item.price}
                         onChange={e => updateCustomItem(item._id, 'price', e.target.value)}
                         placeholder="0"
-                        className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-6 pr-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                        className="w-full rounded-lg border border-line bg-surface py-2 pl-6 pr-2 text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                       />
                     </div>
                     <button
                       onClick={() => removeCustomItem(item._id)}
-                      className="shrink-0 rounded-lg p-1.5 text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+                      className="shrink-0 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-bad transition-colors"
                     >
                       <X size={13} />
                     </button>
@@ -208,7 +208,7 @@ export default function EstimateSlideOver({ open, onClose, onSave, clients = [],
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 border-t border-white/10 bg-dark-surface px-6 pt-4 pb-5">
+        <div className="shrink-0 border-t border-line bg-surface px-6 pt-4 pb-5">
           <div className="mb-4 space-y-1.5 text-sm">
             {serviceTotal > 0 && <PriceLine label="Services" value={`$${serviceTotal}`} />}
             {carSurcharge > 0 && <PriceLine label={`${CAR_TYPES.find(c => c.id === form.carType)?.label} size`} value={`+$${carSurcharge}`} />}
@@ -216,11 +216,11 @@ export default function EstimateSlideOver({ open, onClose, onSave, clients = [],
             {customItems.filter(i => i.name.trim()).map(i => (
               <PriceLine key={i._id} label={i.name.trim()} value={`+$${Number(i.price) || 0}`} />
             ))}
-            {total === 0 && <p className="text-slate-600 text-xs">Select services to see pricing.</p>}
+            {total === 0 && <p className="text-muted text-xs">Select services to see pricing.</p>}
             {total > 0 && (
-              <div className="flex justify-between border-t border-white/10 pt-2">
-                <span className="font-semibold text-white">Total</span>
-                <span className="text-lg font-bold text-blue-400">${total}</span>
+              <div className="flex justify-between border-t border-line pt-2">
+                <span className="font-semibold text-ink">Total</span>
+                <span className="text-lg font-bold text-accent">${total}</span>
               </div>
             )}
           </div>
@@ -228,14 +228,14 @@ export default function EstimateSlideOver({ open, onClose, onSave, clients = [],
             <button
               onClick={() => handleSave('draft')}
               disabled={!canSave}
-              className="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex-1 rounded-lg border border-line bg-canvas py-2.5 text-sm font-medium text-ink hover:bg-ink/5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             >
               Save as Draft
             </button>
             <button
               onClick={() => handleSave('sent')}
               disabled={!canSave}
-              className="flex-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-all disabled:cursor-not-allowed disabled:opacity-40"
             >
               Mark as Sent
             </button>
@@ -248,7 +248,7 @@ export default function EstimateSlideOver({ open, onClose, onSave, clients = [],
 }
 
 function SectionLabel({ children }) {
-  return <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{children}</p>
+  return <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">{children}</p>
 }
 
 function CheckCard({ checked, onChange, label, sub, price }) {
@@ -256,23 +256,23 @@ function CheckCard({ checked, onChange, label, sub, price }) {
     <label
       className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-all ${
         checked
-          ? 'border-blue-500/40 bg-blue-500/10 ring-1 ring-blue-500/20'
-          : 'border-white/10 bg-white/5 hover:bg-white/10'
+          ? 'border-accent bg-accent-tint ring-1 ring-accent/30'
+          : 'border-line bg-canvas hover:bg-ink/5'
       }`}
     >
-      <input type="checkbox" checked={checked} onChange={onChange} className="h-4 w-4 shrink-0 accent-blue-500 cursor-pointer" />
+      <input type="checkbox" checked={checked} onChange={onChange} className="h-4 w-4 shrink-0 accent-accent cursor-pointer" />
       <span className="flex-1 min-w-0">
-        <span className={`block text-sm font-medium ${checked ? 'text-blue-300' : 'text-slate-300'}`}>{label}</span>
-        {sub && <span className={`block text-xs mt-0.5 ${checked ? 'text-blue-400/60' : 'text-slate-500'}`}>{sub}</span>}
+        <span className={`block text-sm font-medium ${checked ? 'text-accent' : 'text-ink'}`}>{label}</span>
+        {sub && <span className={`block text-xs mt-0.5 ${checked ? 'text-accent' : 'text-muted'}`}>{sub}</span>}
       </span>
-      <span className={`text-sm font-semibold shrink-0 ${checked ? 'text-blue-400' : 'text-slate-400'}`}>{price}</span>
+      <span className={`text-sm font-semibold shrink-0 ${checked ? 'text-accent' : 'text-ink-2'}`}>{price}</span>
     </label>
   )
 }
 
 function PriceLine({ label, value }) {
   return (
-    <div className="flex justify-between text-slate-400">
+    <div className="flex justify-between text-ink-2">
       <span>{label}</span>
       <span>{value}</span>
     </div>

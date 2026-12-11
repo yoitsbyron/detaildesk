@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { CheckCircle2, FileText } from 'lucide-react'
+import { CheckCircle2, FileText, SearchX } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { SERVICES, ADDONS } from '../data/estimateData'
 import { Wordmark } from '../components/ui'
+import { brandStyle } from '../lib/brand'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -46,7 +47,7 @@ export default function PublicEstimate() {
       if (error || !est) { setPageState('notfound'); return }
 
       const [{ data: prof }, { data: svcs }] = await Promise.all([
-        supabase.from('public_profiles').select('business_name, full_name, phone').eq('id', est.user_id).maybeSingle(),
+        supabase.from('public_profiles').select('business_name, full_name, phone, brand_color').eq('id', est.user_id).maybeSingle(),
         supabase.from('services').select('id, name, price').eq('user_id', est.user_id),
       ])
 
@@ -99,112 +100,112 @@ export default function PublicEstimate() {
   if (pageState === 'success')  return <SuccessScreen clientName={clientName} businessName={businessName} />
 
   return (
-    <div className="min-h-screen bg-[#0f1117]">
+    <div className="min-h-screen bg-canvas" style={brandStyle(profile?.brand_color)}>
 
       {/* Header */}
-      <header className="sticky top-0 z-10 border-b border-white/5 bg-[#090c14]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-10 border-b border-line bg-surface backdrop-blur-md">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="text-sm font-bold text-white">{businessName}</span>
+            <span className="text-sm font-bold text-ink">{businessName}</span>
           </div>
-          <span className="text-xs text-slate-600">Powered by DetailDesk</span>
+          <span className="text-xs text-muted">Powered by DetailDesk</span>
         </div>
       </header>
 
       <main className="mx-auto max-w-2xl space-y-4 px-4 py-8 pb-24">
 
         {/* ── Estimate meta card ──────────────────────────────────────────── */}
-        <div className="overflow-hidden rounded-2xl border border-white/10">
+        <div className="overflow-hidden rounded-card border border-line">
           {/* Navy header bar */}
-          <div className="flex items-center justify-between bg-[#0d1526] px-6 py-5">
+          <div className="flex items-center justify-between bg-canvas px-6 py-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent">
                 <FileText size={16} className="text-white" />
               </div>
               <div>
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Estimate</p>
-                <p className="text-sm font-bold text-white">{estimateNum}</p>
+                <p className="text-xs font-medium text-muted uppercase tracking-wider">Estimate</p>
+                <p className="text-sm font-bold text-ink">{estimateNum}</p>
               </div>
             </div>
             <div className="text-right">
-              <p className="text-xs text-slate-500">Issued</p>
-              <p className="text-sm font-medium text-slate-300">{fmtDate(estimate?.created_at)}</p>
+              <p className="text-xs text-muted">Issued</p>
+              <p className="text-sm font-medium text-ink">{fmtDate(estimate?.created_at)}</p>
             </div>
           </div>
 
           {/* FROM / BILL TO */}
-          <div className="grid grid-cols-2 gap-6 bg-dark-surface px-6 py-5">
+          <div className="grid grid-cols-2 gap-6 bg-surface px-6 py-5">
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-blue-400">From</p>
-              <p className="text-sm font-bold text-white">{businessName}</p>
-              {profile?.full_name && <p className="mt-0.5 text-xs text-slate-400">{profile.full_name}</p>}
-              {profile?.phone     && <p className="mt-0.5 text-xs text-slate-400">{profile.phone}</p>}
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-accent">From</p>
+              <p className="text-sm font-bold text-ink">{businessName}</p>
+              {profile?.full_name && <p className="mt-0.5 text-xs text-ink-2">{profile.full_name}</p>}
+              {profile?.phone     && <p className="mt-0.5 text-xs text-ink-2">{profile.phone}</p>}
             </div>
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-blue-400">Estimate For</p>
-              <p className="text-sm font-bold text-white">{clientName}</p>
-              {estimate?.clients?.email && <p className="mt-0.5 text-xs text-slate-400">{estimate.clients.email}</p>}
-              {estimate?.clients?.phone && <p className="mt-0.5 text-xs text-slate-400">{estimate.clients.phone}</p>}
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-accent">Estimate For</p>
+              <p className="text-sm font-bold text-ink">{clientName}</p>
+              {estimate?.clients?.email && <p className="mt-0.5 text-xs text-ink-2">{estimate.clients.email}</p>}
+              {estimate?.clients?.phone && <p className="mt-0.5 text-xs text-ink-2">{estimate.clients.phone}</p>}
             </div>
           </div>
         </div>
 
         {/* ── Line items ─────────────────────────────────────────────────── */}
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-dark-surface">
-          <div className="border-b border-white/5 px-6 py-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">Services &amp; Items</p>
+        <div className="overflow-hidden rounded-card border border-line bg-surface">
+          <div className="border-b border-line px-6 py-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent">Services &amp; Items</p>
           </div>
 
           {/* Table header */}
-          <div className="flex items-center justify-between bg-white/[0.02] px-6 py-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Description</span>
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Amount</span>
+          <div className="flex items-center justify-between bg-canvas px-6 py-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">Description</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">Amount</span>
           </div>
 
           {lineItems.length === 0 ? (
-            <p className="px-6 py-8 text-sm text-slate-500 text-center">No line items on this estimate.</p>
+            <p className="px-6 py-8 text-sm text-muted text-center">No line items on this estimate.</p>
           ) : (
-            <div className="divide-y divide-white/5">
+            <div className="divide-y divide-line">
               {lineItems.map((item, i) => (
                 <div key={i} className="flex items-center justify-between px-6 py-3.5">
-                  <span className="text-sm text-slate-200">{item.name}</span>
-                  <span className="text-sm font-semibold text-white">${item.price}</span>
+                  <span className="text-sm text-ink">{item.name}</span>
+                  <span className="text-sm font-semibold text-ink">${item.price}</span>
                 </div>
               ))}
             </div>
           )}
 
           {/* Total */}
-          <div className="mx-4 my-4 flex items-center justify-between rounded-xl bg-[#0d1526] px-5 py-4">
-            <span className="text-sm font-semibold text-slate-400 uppercase tracking-wider">Total</span>
-            <span className="text-2xl font-bold text-white">${estimate?.total ?? 0}</span>
+          <div className="mx-4 my-4 flex items-center justify-between rounded-xl bg-canvas px-5 py-4">
+            <span className="text-sm font-semibold text-ink-2 uppercase tracking-wider">Total</span>
+            <span className="text-2xl font-bold text-ink">${estimate?.total ?? 0}</span>
           </div>
         </div>
 
         {/* ── Approve / Already approved ────────────────────────────────── */}
         {isAccepted ? (
-          <div className="flex flex-col items-center gap-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 px-6 py-5 text-center">
-            <CheckCircle2 size={24} className="text-emerald-400" />
-            <p className="text-sm font-semibold text-emerald-300">Estimate Approved</p>
+          <div className="flex flex-col items-center gap-2 rounded-card border border-green-200 bg-green-50 px-6 py-5 text-center">
+            <CheckCircle2 size={24} className="text-ok" />
+            <p className="text-sm font-semibold text-ok">Estimate Approved</p>
             {estimate?.approved_at && (
-              <p className="text-xs text-slate-500">Approved on {fmtDate(estimate.approved_at)}</p>
+              <p className="text-xs text-muted">Approved on {fmtDate(estimate.approved_at)}</p>
             )}
           </div>
         ) : (
           <div className="space-y-3">
             {approveError && (
-              <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400 text-center">
+              <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-bad text-center">
                 {approveError}
               </p>
             )}
             <button
               onClick={handleApprove}
               disabled={approving}
-              className="w-full rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 py-4 text-base font-bold text-white shadow-xl shadow-blue-500/20 transition-all hover:from-blue-500 hover:to-indigo-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-card bg-accent py-4 text-base font-bold text-white transition-all hover:bg-accent-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {approving ? 'Approving…' : 'Approve Estimate'}
             </button>
-            <p className="text-center text-xs text-slate-600">
+            <p className="text-center text-xs text-muted">
               By approving, you confirm agreement to the services and pricing above.
             </p>
           </div>
@@ -213,8 +214,8 @@ export default function PublicEstimate() {
 
       {/* Footer */}
       <div className="pb-10 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2">
-          <span className="text-xs text-slate-500">Powered by DetailDesk</span>
+        <div className="inline-flex items-center gap-2 rounded-full border border-line bg-canvas px-4 py-2">
+          <span className="text-xs text-muted">Powered by DetailDesk</span>
         </div>
       </div>
     </div>
@@ -225,20 +226,18 @@ export default function PublicEstimate() {
 
 function PageLoader() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#0f1117]">
-      <Wordmark className="text-white" size={36} />
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas">
+      <Wordmark className="text-ink" size={36} />
     </div>
   )
 }
 
 function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#0f1117] px-4 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-3xl">
-        🔍
-      </div>
-      <p className="text-lg font-semibold text-white">Estimate not found</p>
-      <p className="max-w-xs text-sm text-slate-500">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas px-4 text-center">
+      <SearchX size={32} className="text-muted" aria-hidden="true" />
+      <p className="text-lg font-semibold text-ink">Estimate not found</p>
+      <p className="max-w-xs text-sm text-muted">
         This link may have expired or the estimate no longer exists.
       </p>
     </div>
@@ -248,21 +247,21 @@ function NotFound() {
 function SuccessScreen({ clientName, businessName }) {
   const firstName = clientName?.split(' ')[0] ?? 'there'
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#0f1117] px-4 text-center">
-      <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10">
-        <CheckCircle2 size={36} className="text-emerald-400" />
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-canvas px-4 text-center">
+      <div className="flex h-20 w-20 items-center justify-center rounded-card border border-green-200 bg-green-50">
+        <CheckCircle2 size={36} className="text-ok" />
       </div>
       <div>
-        <p className="text-2xl font-bold text-white">
+        <p className="text-2xl font-bold text-ink">
           Estimate approved{firstName ? `, ${firstName}!` : '!'}
         </p>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-slate-400">
+        <p className="mx-auto mt-2 max-w-sm text-sm text-ink-2">
           We'll be in touch to schedule your appointment. Thank you for choosing{' '}
-          <span className="text-white font-medium">{businessName}</span>!
+          <span className="text-ink font-medium">{businessName}</span>!
         </p>
       </div>
-      <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2">
-        <span className="text-xs text-slate-500">Powered by DetailDesk</span>
+      <div className="inline-flex items-center gap-2 rounded-full border border-line bg-canvas px-4 py-2">
+        <span className="text-xs text-muted">Powered by DetailDesk</span>
       </div>
     </div>
   )

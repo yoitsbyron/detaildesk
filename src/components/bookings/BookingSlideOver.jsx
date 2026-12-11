@@ -20,9 +20,9 @@ const EMPTY_FORM = {
 }
 
 const STATUS_COLORS = {
-  confirmed: { on: 'border-blue-500/40 bg-blue-500/10 text-blue-300 ring-1 ring-blue-500/20',    off: 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10' },
-  pending:   { on: 'border-amber-500/40 bg-amber-500/10 text-amber-300 ring-1 ring-amber-500/20', off: 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10' },
-  completed: { on: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/20', off: 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10' },
+  confirmed: { on: 'border-accent bg-accent-tint text-accent ring-1 ring-accent/30',    off: 'border-line bg-canvas text-ink-2 hover:bg-ink/5' },
+  pending:   { on: 'border-amber-200 bg-amber-50 text-warn ring-1 ring-warn/30', off: 'border-line bg-canvas text-ink-2 hover:bg-ink/5' },
+  completed: { on: 'border-green-200 bg-green-50 text-ok ring-1 ring-ok/30', off: 'border-line bg-canvas text-ink-2 hover:bg-ink/5' },
 }
 
 function empInitials(name = '') {
@@ -183,18 +183,18 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
-      <div className="relative flex h-full w-full md:w-[520px] flex-col bg-dark-surface border-l border-white/10 shadow-2xl animate-slide-in-right">
+      <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm animate-fade-in" onClick={onClose} />
+      <div className="relative flex h-full w-full md:w-[520px] flex-col bg-surface border-l border-line shadow-2xl animate-slide-in-right">
 
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-white/10 px-6 py-5 shrink-0">
+        <div className="flex items-start justify-between border-b border-line px-6 py-5 shrink-0">
           <div>
-            <h2 className="text-base font-semibold text-white">{isEdit ? 'Edit Booking' : 'New Booking'}</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h2 className="text-base font-semibold text-ink">{isEdit ? 'Edit Booking' : 'New Booking'}</h2>
+            <p className="mt-0.5 text-xs text-muted">
               {isEdit ? 'Update the details for this booking.' : 'Schedule a job for a client.'}
             </p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-500 hover:bg-white/5 hover:text-slate-300 transition-colors">
+          <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -214,18 +214,18 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
                 setVehicleLabel('')
                 setUseManualVehicle(false)
               }}
-              className="w-full rounded-lg border border-white/10 bg-[#0f1117] px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
             >
-              <option value="" disabled className="text-slate-500">Select a client…</option>
+              <option value="" disabled className="text-muted">Select a client…</option>
               {clients.map(c => (
-                <option key={c.id} value={c.id} className="bg-[#1a1d2e]">{c.name}</option>
+                <option key={c.id} value={c.id} className="bg-surface">{c.name}</option>
               ))}
             </select>
             {clientAddress && (
               <AddressLink
                 address={clientAddress}
                 iconSize={11}
-                className="mt-1.5 text-xs text-slate-500"
+                className="mt-1.5 text-xs text-muted"
               />
             )}
           </section>
@@ -234,7 +234,7 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
           <section>
             <SectionLabel>Services</SectionLabel>
             {enabledServices.length === 0 ? (
-              <p className="text-xs text-slate-500 italic">No services configured yet. Add them in Settings.</p>
+              <p className="text-xs text-muted italic">No services configured yet. Add them in Settings.</p>
             ) : (
               <div className="grid grid-cols-2 gap-1.5">
                 {enabledServices.map(s => {
@@ -246,14 +246,14 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
                       onClick={() => toggleService(s.id)}
                       className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-all ${
                         on
-                          ? 'border-blue-500/50 bg-blue-500/10 ring-1 ring-blue-500/30'
-                          : 'border-white/10 bg-white/5 hover:bg-white/10'
+                          ? 'border-accent bg-accent-tint ring-1 ring-accent/30'
+                          : 'border-line bg-canvas hover:bg-ink/5'
                       }`}
                     >
-                      <span className={`text-sm font-medium truncate ${on ? 'text-white' : 'text-slate-400'}`}>
+                      <span className={`text-sm font-medium truncate ${on ? 'text-ink' : 'text-ink-2'}`}>
                         {s.name}
                       </span>
-                      <span className={`shrink-0 ml-2 text-xs ${on ? 'text-blue-300' : 'text-slate-500'}`}>
+                      <span className={`shrink-0 ml-2 text-xs ${on ? 'text-accent' : 'text-muted'}`}>
                         ${s.price}
                       </span>
                     </button>
@@ -265,21 +265,21 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
             {/* Editable prices for selected services */}
             {selectedSvcIds.length > 0 && (
               <div className="mt-3 space-y-2">
-                <p className="text-xs text-slate-500 mb-1">Adjust prices if needed:</p>
+                <p className="text-xs text-muted mb-1">Adjust prices if needed:</p>
                 {selectedSvcIds.map(id => {
                   const svc = services.find(s => s.id === id)
                   return (
                     <div key={id} className="flex items-center gap-2">
-                      <span className="flex-1 text-sm text-slate-300 truncate">{svc?.name ?? id}</span>
+                      <span className="flex-1 text-sm text-ink truncate">{svc?.name ?? id}</span>
                       <div className="relative w-24 shrink-0">
-                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">$</span>
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted">$</span>
                         <input
                           type="number"
                           min="0"
                           value={svcPrices[id] ?? ''}
                           onChange={e => setSvcPrices(prev => ({ ...prev, [id]: e.target.value }))}
                           placeholder={String(svc?.price ?? 0)}
-                          className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-6 pr-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                          className="w-full rounded-lg border border-line bg-surface py-2 pl-6 pr-2 text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                         />
                       </div>
                     </div>
@@ -292,7 +292,7 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
           {/* Vehicle (optional) */}
           <section>
             <SectionLabel>
-              Vehicle <span className="normal-case font-normal text-slate-600">(optional)</span>
+              Vehicle <span className="normal-case font-normal text-muted">(optional)</span>
             </SectionLabel>
             {form.client_id && !useManualVehicle ? (
               <select
@@ -308,15 +308,15 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
                     setVehicleLabel(v ? [v.year, v.make, v.model].filter(Boolean).join(' ') : '')
                   }
                 }}
-                className="w-full rounded-lg border border-white/10 bg-[#0f1117] px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
               >
                 <option value="">No vehicle selected</option>
                 {clientVehicles.map(v => (
-                  <option key={v.id} value={v.id} className="bg-[#1a1d2e]">
+                  <option key={v.id} value={v.id} className="bg-surface">
                     {[v.year, v.make, v.model].filter(Boolean).join(' ')}{v.color ? ` · ${v.color}` : ''}
                   </option>
                 ))}
-                <option value="__manual__" className="bg-[#1a1d2e] text-slate-400">
+                <option value="__manual__" className="bg-surface text-ink-2">
                   {clientVehicles.length === 0 ? 'Enter vehicle manually…' : '+ Enter manually…'}
                 </option>
               </select>
@@ -327,13 +327,13 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
                   value={vehicleLabel}
                   onChange={e => setVehicleLabel(e.target.value)}
                   placeholder="e.g. 2022 Ford F-150"
-                  className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-600 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                 />
                 {form.client_id && clientVehicles.length > 0 && (
                   <button
                     type="button"
                     onClick={() => { setUseManualVehicle(false); setVehicleLabel(''); setVehicleId('') }}
-                    className="text-xs text-slate-500 hover:text-blue-400 transition-colors"
+                    className="text-xs text-muted hover:text-accent transition-colors"
                   >
                     ← Choose from saved vehicles
                   </button>
@@ -346,7 +346,7 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
           {employees.filter(e => e.active).length > 0 && (
             <section>
               <SectionLabel>
-                Assigned Employees <span className="normal-case font-normal text-slate-600">(optional)</span>
+                Assigned Employees <span className="normal-case font-normal text-muted">(optional)</span>
               </SectionLabel>
               <div className="flex flex-wrap gap-2">
                 {employees.filter(e => e.active).map(e => {
@@ -360,17 +360,17 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
                       )}
                       className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
                         on
-                          ? 'border-teal-500/50 bg-teal-500/10 text-teal-300 ring-1 ring-teal-500/30'
-                          : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white'
+                          ? 'border-accent bg-accent-tint text-accent ring-1 ring-accent/30'
+                          : 'border-line bg-canvas text-ink-2 hover:bg-ink/5 hover:text-ink'
                       }`}
                     >
-                      <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold shrink-0 ${
-                        on ? 'bg-teal-500 text-white' : 'bg-white/10 text-slate-500'
+                      <span className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold shrink-0 ${
+                        on ? 'bg-accent text-white' : 'bg-ink/5 text-muted'
                       }`}>
                         {empInitials(e.name)}
                       </span>
                       <span>{e.name.split(' ')[0]}</span>
-                      {e.role && <span className={`${on ? 'text-teal-500' : 'text-slate-600'}`}>· {e.role}</span>}
+                      {e.role && <span className={`${on ? 'text-accent' : 'text-muted'}`}>· {e.role}</span>}
                     </button>
                   )
                 })}
@@ -382,7 +382,7 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
           {selectedEmpIds.length > 0 && (
             <section>
               <SectionLabel>
-                Hours Worked <span className="normal-case font-normal text-slate-600">(optional)</span>
+                Hours Worked <span className="normal-case font-normal text-muted">(optional)</span>
               </SectionLabel>
               <div className="space-y-2">
                 {selectedEmpIds.map(empId => {
@@ -396,10 +396,10 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
                     : null
                   return (
                     <div key={empId} className="flex items-center gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-500/10 text-[10px] font-bold text-teal-400">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-tint text-xs font-bold text-accent">
                         {empInitials(emp.name)}
                       </span>
-                      <span className="flex-1 min-w-0 text-sm text-slate-300 truncate">{emp.name.split(' ')[0]}</span>
+                      <span className="flex-1 min-w-0 text-sm text-ink truncate">{emp.name.split(' ')[0]}</span>
                       {emp.pay_type === 'hourly' ? (
                         <div className="relative w-28 shrink-0">
                           <input
@@ -409,15 +409,15 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
                             value={empHours[empId] ?? ''}
                             onChange={e => setEmpHours(prev => ({ ...prev, [empId]: e.target.value }))}
                             placeholder="0.0"
-                            className="w-full rounded-lg border border-white/10 bg-white/5 py-1.5 pl-3 pr-9 text-sm text-white placeholder-slate-600 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                            className="w-full rounded-lg border border-line bg-surface py-1.5 pl-3 pr-9 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                           />
-                          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">hrs</span>
+                          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted">hrs</span>
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-500 shrink-0">commission</span>
+                        <span className="text-xs text-muted shrink-0">commission</span>
                       )}
                       {payCalc && (
-                        <span className="text-xs font-medium text-teal-400 shrink-0 w-16 text-right">{payCalc}</span>
+                        <span className="text-xs font-medium text-accent shrink-0 w-16 text-right">{payCalc}</span>
                       )}
                     </div>
                   )
@@ -433,16 +433,16 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
               type="date"
               value={form.date}
               onChange={e => set('date', e.target.value)}
-              className={`w-full rounded-lg border px-3 py-2 text-sm text-white outline-none [color-scheme:dark] ${
+              className={`w-full rounded-lg border px-3 py-2 text-sm text-ink outline-none ${
                 dateBlocked
-                  ? 'border-red-500/40 bg-red-500/5 focus:border-red-500/60'
-                  : 'border-white/10 bg-white/5 focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30'
+                  ? 'border-red-200 bg-red-50 focus:border-red-200'
+                  : 'border-line bg-surface focus:border-accent focus:ring-1 focus:ring-accent/30'
               }`}
             />
             {dateBlocked && (
-              <div className="mt-2 flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2">
-                <Ban size={13} className="shrink-0 text-red-400" />
-                <p className="text-xs text-red-400">This date is blocked — time off / unavailable.</p>
+              <div className="mt-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2">
+                <Ban size={13} className="shrink-0 text-bad" />
+                <p className="text-xs text-bad">This date is blocked — time off / unavailable.</p>
               </div>
             )}
           </section>
@@ -457,8 +457,8 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
                   onClick={() => set('time', value)}
                   className={`rounded-lg border py-2 text-xs font-medium transition-all ${
                     form.time === value
-                      ? 'border-blue-500/50 bg-blue-500/10 text-blue-300 ring-1 ring-blue-500/30'
-                      : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-slate-200'
+                      ? 'border-accent bg-accent-tint text-accent ring-1 ring-accent/30'
+                      : 'border-line bg-canvas text-ink-2 hover:bg-ink/5 hover:text-ink'
                   }`}
                 >
                   {label}
@@ -469,13 +469,13 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
 
           {/* Notes */}
           <section>
-            <SectionLabel>Notes <span className="normal-case font-normal text-slate-600">(optional)</span></SectionLabel>
+            <SectionLabel>Notes <span className="normal-case font-normal text-muted">(optional)</span></SectionLabel>
             <textarea
               value={form.notes}
               onChange={e => set('notes', e.target.value)}
               rows={3}
               placeholder="Parking info, special instructions…"
-              className="w-full resize-none rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+              className="w-full resize-none rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
             />
           </section>
 
@@ -485,14 +485,14 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
               <SectionLabel>Additional Charges</SectionLabel>
               <button
                 onClick={addCustomItem}
-                className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                className="flex items-center gap-1 rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:bg-ink/5 hover:text-ink transition-colors"
               >
                 <Plus size={11} />
                 Add Item
               </button>
             </div>
             {customItems.length === 0 ? (
-              <p className="text-xs text-slate-600 italic">One-off charges like paint correction or odor removal.</p>
+              <p className="text-xs text-muted italic">One-off charges like paint correction or odor removal.</p>
             ) : (
               <div className="space-y-2">
                 {customItems.map(item => (
@@ -502,22 +502,22 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
                       value={item.name}
                       onChange={e => updateCustomItem(item._id, 'name', e.target.value)}
                       placeholder="Item name"
-                      className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-600 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                      className="flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                     />
                     <div className="relative w-24 shrink-0">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">$</span>
+                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted">$</span>
                       <input
                         type="number"
                         min="0"
                         value={item.price}
                         onChange={e => updateCustomItem(item._id, 'price', e.target.value)}
                         placeholder="0"
-                        className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-6 pr-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                        className="w-full rounded-lg border border-line bg-surface py-2 pl-6 pr-2 text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                       />
                     </div>
                     <button
                       onClick={() => removeCustomItem(item._id)}
-                      className="shrink-0 rounded-lg p-1.5 text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+                      className="shrink-0 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-bad transition-colors"
                     >
                       <X size={13} />
                     </button>
@@ -547,41 +547,41 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 border-t border-white/10 bg-dark-surface px-6 pt-4 pb-5">
+        <div className="shrink-0 border-t border-line bg-surface px-6 pt-4 pb-5">
           {totalPrice > 0 && (
             <div className="mb-4 space-y-1.5 text-sm">
               {selectedSvcIds.filter(id => Number(svcPrices[id]) > 0).map(id => {
                 const svc = services.find(s => s.id === id)
                 return (
-                  <div key={id} className="flex justify-between text-slate-400">
+                  <div key={id} className="flex justify-between text-ink-2">
                     <span className="truncate pr-4">{svc?.name ?? id}</span>
                     <span className="shrink-0">${Number(svcPrices[id]) || 0}</span>
                   </div>
                 )
               })}
               {customItems.filter(i => i.name.trim()).map(i => (
-                <div key={i._id} className="flex justify-between text-slate-400">
+                <div key={i._id} className="flex justify-between text-ink-2">
                   <span>{i.name.trim()}</span>
                   <span>+${Number(i.price) || 0}</span>
                 </div>
               ))}
-              <div className="flex justify-between border-t border-white/10 pt-2">
-                <span className="font-semibold text-white">Total</span>
-                <span className="text-lg font-bold text-blue-400">${totalPrice}</span>
+              <div className="flex justify-between border-t border-line pt-2">
+                <span className="font-semibold text-ink">Total</span>
+                <span className="text-lg font-bold text-accent">${totalPrice}</span>
               </div>
             </div>
           )}
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors"
+              className="flex-1 rounded-lg border border-line bg-canvas py-2.5 text-sm font-medium text-ink hover:bg-ink/5 transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={!canSave}
-              className="flex-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-all disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isEdit ? 'Save Changes' : 'Save Booking'}
             </button>
@@ -594,5 +594,5 @@ export default function BookingSlideOver({ open, onClose, onSave, clients = [], 
 }
 
 function SectionLabel({ children }) {
-  return <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">{children}</p>
+  return <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-muted">{children}</p>
 }

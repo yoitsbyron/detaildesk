@@ -7,7 +7,7 @@
   :root { --accent: 37 99 235; --accent-hover: 29 78 216; --accent-tint: 239 246 255; }
   * { box-sizing: border-box; }
   body {
-    @apply bg-[#0f1117] text-white antialiased;
+    @apply bg-canvas text-ink antialiased;
   }
 
   ::-webkit-scrollbar { width: 5px; height: 5px; }

@@ -89,24 +89,24 @@ export default function ClientDetail({ client, onBack, onEdit, onDeleteVehicle }
     <div className="space-y-6">
       <button
         onClick={onBack}
-        className="flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-300 transition-colors"
+        className="flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink transition-colors"
       >
         <ArrowLeft size={15} />
         All Clients
       </button>
 
       {/* Hero card */}
-      <div className="rounded-2xl border border-white/10 bg-dark-surface p-5 md:p-6">
+      <div className="rounded-card border border-line bg-surface p-5 md:p-6">
         <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 md:h-16 md:w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-lg md:text-xl font-bold text-white shadow-xl shadow-blue-500/20">
+          <div className="flex h-14 w-14 md:h-16 md:w-16 shrink-0 items-center justify-center rounded-card bg-accent text-lg md:text-xl font-bold text-white">
             {initials(client.name)}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
-              <h2 className="text-lg md:text-xl font-bold text-white truncate">{client.name}</h2>
+              <h2 className="text-lg md:text-xl font-bold text-ink truncate">{client.name}</h2>
               <button
                 onClick={onEdit}
-                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink-2 hover:bg-ink/5 hover:text-ink transition-colors"
               >
                 <Pencil size={12} />
                 Edit
@@ -116,7 +116,7 @@ export default function ClientDetail({ client, onBack, onEdit, onDeleteVehicle }
               {client.email && (
                 <a
                   href={`mailto:${client.email}`}
-                  className="flex items-center gap-1.5 text-xs md:text-sm text-slate-400 hover:text-blue-400 transition-colors truncate"
+                  className="flex items-center gap-1.5 text-xs md:text-sm text-ink-2 hover:text-accent transition-colors truncate"
                 >
                   <Mail size={12} className="shrink-0" />
                   <span className="truncate">{client.email}</span>
@@ -125,7 +125,7 @@ export default function ClientDetail({ client, onBack, onEdit, onDeleteVehicle }
               {client.phone && (
                 <a
                   href={`tel:${client.phone}`}
-                  className="flex items-center gap-1.5 text-xs md:text-sm text-slate-400 hover:text-blue-400 transition-colors"
+                  className="flex items-center gap-1.5 text-xs md:text-sm text-ink-2 hover:text-accent transition-colors"
                 >
                   <Phone size={12} />
                   {client.phone}
@@ -135,11 +135,11 @@ export default function ClientDetail({ client, onBack, onEdit, onDeleteVehicle }
             {(client.address || client.city) && (
               <AddressLink
                 address={[client.address, client.city, client.state, client.zip].filter(Boolean).join(', ')}
-                className="mt-1.5 text-xs text-slate-500"
+                className="mt-1.5 text-xs text-muted"
               />
             )}
             {client.notes && (
-              <p className="mt-2 text-xs md:text-sm text-slate-500 italic">{client.notes}</p>
+              <p className="mt-2 text-xs md:text-sm text-muted italic">{client.notes}</p>
             )}
           </div>
         </div>
@@ -154,41 +154,41 @@ export default function ClientDetail({ client, onBack, onEdit, onDeleteVehicle }
       <section>
         <SectionHeading icon={Car}>
           Vehicles
-          <span className="ml-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs font-medium text-slate-400">
+          <span className="ml-1.5 rounded-full border border-line bg-canvas px-2 py-0.5 text-xs font-medium text-ink-2">
             {(client.vehicles ?? []).length}
           </span>
         </SectionHeading>
         {(client.vehicles ?? []).length > 0 ? (
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(client.vehicles ?? []).map(v => (
-              <div key={v.id} className="group relative rounded-xl border border-white/10 bg-dark-surface p-4">
+              <div key={v.id} className="group relative rounded-xl border border-line bg-surface p-4">
                 <button
                   onClick={() => onDeleteVehicle(v.id)}
                   title="Delete vehicle"
-                  className="invisible group-hover:visible absolute top-2.5 right-2.5 rounded-lg p-1 text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+                  className="invisible group-hover:visible absolute top-2.5 right-2.5 rounded-lg p-1 text-muted hover:bg-red-50 hover:text-bad transition-colors"
                 >
                   <Trash2 size={13} />
                 </button>
                 <div className="flex items-center gap-2.5">
                   <span
-                    className="h-3 w-3 shrink-0 rounded-full border border-white/10"
+                    className="h-3 w-3 shrink-0 rounded-full border border-line"
                     style={{ backgroundColor: colorToCss(v.color) }}
                   />
-                  <p className="text-sm font-semibold text-white truncate">
+                  <p className="text-sm font-semibold text-ink truncate">
                     {v.year} {v.make} {v.model}
                   </p>
                 </div>
                 <div className="mt-2 space-y-0.5">
-                  <p className="text-xs text-slate-500">{v.color}</p>
+                  <p className="text-xs text-muted">{v.color}</p>
                   {v.license_plate && (
-                    <p className="font-mono text-xs font-medium text-slate-400 tracking-wider">{v.license_plate}</p>
+                    <p className="font-mono text-xs font-medium text-ink-2 tracking-wider">{v.license_plate}</p>
                   )}
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p className="mt-3 text-sm text-slate-500 italic">No vehicles on file.</p>
+          <p className="mt-3 text-sm text-muted italic">No vehicles on file.</p>
         )}
       </section>
 
@@ -196,11 +196,11 @@ export default function ClientDetail({ client, onBack, onEdit, onDeleteVehicle }
       <section>
         <SectionHeading icon={FileText}>
           Job History &amp; Photos
-          <span className="ml-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs font-medium text-slate-400">
+          <span className="ml-1.5 rounded-full border border-line bg-canvas px-2 py-0.5 text-xs font-medium text-ink-2">
             {numJobs}
           </span>
           {totalPhotos > 0 && (
-            <span className="ml-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs font-medium text-slate-400 flex items-center gap-1">
+            <span className="ml-1 rounded-full border border-line bg-canvas px-2 py-0.5 text-xs font-medium text-ink-2 flex items-center gap-1">
               <ImageIcon size={10} />
               {totalPhotos}
             </span>
@@ -216,49 +216,49 @@ export default function ClientDetail({ client, onBack, onEdit, onDeleteVehicle }
               const hasPhotos = photos.length > 0
 
               return (
-                <div key={j.id} className="rounded-2xl border border-white/10 bg-dark-surface overflow-hidden">
+                <div key={j.id} className="rounded-card border border-line bg-surface overflow-hidden">
                   {/* Job summary row */}
                   <div className="flex items-center justify-between px-4 py-3.5">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-white truncate">
+                        <p className="text-sm font-semibold text-ink truncate">
                           {resolveServiceName(j.service ?? j.service_id, services)}
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-500">{formatDate(j.date)}</p>
+                        <p className="mt-0.5 text-xs text-muted">{formatDate(j.date)}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
                       {hasPhotos && (
-                        <span className="flex items-center gap-1 text-xs text-slate-600">
+                        <span className="flex items-center gap-1 text-xs text-muted">
                           <ImageIcon size={10} />
                           {photos.length}
                         </span>
                       )}
-                      <p className="text-sm font-semibold text-white">${j.price}</p>
+                      <p className="text-sm font-semibold text-ink">${j.price}</p>
                     </div>
                   </div>
 
                   {j.notes && (
-                    <p className="px-4 pb-3 text-xs text-slate-500 italic -mt-1">{j.notes}</p>
+                    <p className="px-4 pb-3 text-xs text-muted italic -mt-1">{j.notes}</p>
                   )}
 
                   {/* Before / After photo rows */}
                   {hasPhotos && (
-                    <div className="border-t border-white/5 grid grid-cols-2 gap-px bg-white/5">
+                    <div className="border-t border-line grid grid-cols-2 gap-px bg-canvas">
                       {[
                         { label: 'Before', list: before, color: 'blue' },
                         { label: 'After',  list: after,  color: 'emerald' },
                       ].map(({ label, list, color }) => (
-                        <div key={label} className="bg-dark-surface p-3">
+                        <div key={label} className="bg-surface p-3">
                           <div className="mb-2 flex items-center gap-1.5">
-                            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${
                               color === 'emerald'
-                                ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400'
-                                : 'border-blue-500/20 bg-blue-500/10 text-blue-400'
+                                ? 'border-green-200 bg-green-50 text-ok'
+                                : 'border-accent/40 bg-accent-tint text-accent'
                             }`}>
                               {label}
                             </span>
-                            <span className="text-xs text-slate-600">{list.length}</span>
+                            <span className="text-xs text-muted">{list.length}</span>
                           </div>
 
                           {list.length > 0 ? (
@@ -269,7 +269,7 @@ export default function ClientDetail({ client, onBack, onEdit, onDeleteVehicle }
                                   <button
                                     key={photo.id}
                                     onClick={() => setLightbox({ photos, index: globalIdx })}
-                                    className="group relative shrink-0 h-16 w-16 overflow-hidden rounded-lg border border-white/10 bg-white/5"
+                                    className="group relative shrink-0 h-16 w-16 overflow-hidden rounded-lg border border-line bg-canvas"
                                   >
                                     <img
                                       src={photo.src}
@@ -277,16 +277,16 @@ export default function ClientDetail({ client, onBack, onEdit, onDeleteVehicle }
                                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                                       loading="lazy"
                                     />
-                                    <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors">
-                                      <Maximize2 size={12} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <div className="absolute inset-0 flex items-center justify-center bg-ink/40 group-hover:bg-ink/40 transition-colors">
+                                      <Maximize2 size={12} className="text-ink opacity-0 group-hover:opacity-100 transition-opacity" />
                                     </div>
                                   </button>
                                 )
                               })}
                             </div>
                           ) : (
-                            <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-dashed border-white/5">
-                              <span className="text-[10px] text-slate-700">None</span>
+                            <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-dashed border-line">
+                              <span className="text-xs text-ink">None</span>
                             </div>
                           )}
                         </div>
@@ -298,13 +298,13 @@ export default function ClientDetail({ client, onBack, onEdit, onDeleteVehicle }
             })}
 
             {/* Total */}
-            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total</p>
-              <p className="text-sm font-bold text-white">${total}</p>
+            <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-4 py-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">Total</p>
+              <p className="text-sm font-bold text-ink">${total}</p>
             </div>
           </div>
         ) : (
-          <p className="mt-3 text-sm text-slate-500 italic">No jobs on record yet.</p>
+          <p className="mt-3 text-sm text-muted italic">No jobs on record yet.</p>
         )}
       </section>
 
@@ -322,16 +322,16 @@ export default function ClientDetail({ client, onBack, onEdit, onDeleteVehicle }
 
 function StatChip({ label, value, accent }) {
   return (
-    <div className="flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 md:px-4 md:py-3 text-center">
-      <p className={`text-base md:text-lg font-bold ${accent ? 'text-blue-400' : 'text-white'}`}>{value}</p>
-      <p className="mt-0.5 text-[10px] md:text-xs text-slate-500">{label}</p>
+    <div className="flex-1 rounded-xl border border-line bg-canvas px-3 py-2.5 md:px-4 md:py-3 text-center">
+      <p className={`text-base md:text-lg font-bold ${accent ? 'text-accent' : 'text-ink'}`}>{value}</p>
+      <p className="mt-0.5 text-xs md:text-xs text-muted">{label}</p>
     </div>
   )
 }
 function SectionHeading({ icon: Icon, children }) {
   return (
-    <div className="flex items-center gap-2 text-sm font-semibold text-slate-300">
-      <Icon size={14} className="text-slate-500" />
+    <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+      <Icon size={14} className="text-muted" />
       {children}
     </div>
   )

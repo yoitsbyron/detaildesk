@@ -20,9 +20,9 @@ import { getStoredToken, createCalendarEvent } from '../lib/googleCalendar'
 const STATUS_CYCLE = { pending: 'confirmed', confirmed: 'completed', completed: 'pending' }
 
 const STATUS_CONFIG = {
-  confirmed: { dot: 'bg-blue-400',    text: 'text-blue-400',    bg: 'bg-blue-400/10',    label: 'Confirmed' },
-  pending:   { dot: 'bg-amber-400',   text: 'text-amber-400',   bg: 'bg-amber-400/10',   label: 'Pending'   },
-  completed: { dot: 'bg-emerald-400', text: 'text-emerald-400', bg: 'bg-emerald-400/10', label: 'Completed' },
+  confirmed: { dot: 'bg-accent',    text: 'text-accent',    bg: 'bg-accent-tint',    label: 'Confirmed' },
+  pending:   { dot: 'bg-warn',   text: 'text-warn',   bg: 'bg-amber-50',   label: 'Pending'   },
+  completed: { dot: 'bg-ok', text: 'text-ok', bg: 'bg-green-50', label: 'Completed' },
 }
 
 // Returns all service names for a booking, preferring vehicles_services over the single service field
@@ -167,61 +167,61 @@ function TimerManageModal({ booking, services, onSave, onReset, onClose }) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-[#0f1117] p-6 shadow-2xl">
-        <h2 className="text-base font-semibold text-white">Edit Job Timer</h2>
-        <p className="mt-0.5 text-sm text-slate-400 truncate">{booking.client} · {svcName}</p>
+      <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-sm rounded-card border border-line bg-surface p-6 shadow-2xl">
+        <h2 className="text-base font-semibold text-ink">Edit Job Timer</h2>
+        <p className="mt-0.5 text-sm text-ink-2 truncate">{booking.client} · {svcName}</p>
         <div className="mt-5 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">Start time</label>
+            <label className="block text-xs font-medium text-ink-2 mb-1.5">Start time</label>
             <input type="datetime-local" value={startVal} onChange={e => setStartVal(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]" />
+              className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30" />
           </div>
           {hasEnd && (
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1.5">End time</label>
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">End time</label>
               <input type="datetime-local" value={endVal} onChange={e => setEndVal(e.target.value)}
                 min={startVal}
-                className="w-full rounded-lg border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]" />
+                className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30" />
             </div>
           )}
           {previewMins && (
-            <p className="text-xs text-slate-500">
-              Duration: <span className="font-semibold text-slate-300">{formatDuration(previewMins)}</span>
+            <p className="text-xs text-muted">
+              Duration: <span className="font-semibold text-ink">{formatDuration(previewMins)}</span>
             </p>
           )}
           {hasEnd && endVal && !previewMins && (
-            <p className="text-xs text-red-400">End time must be after start time.</p>
+            <p className="text-xs text-bad">End time must be after start time.</p>
           )}
         </div>
         <div className="mt-5 flex gap-2.5">
           <button onClick={onClose}
-            className="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors">
+            className="flex-1 rounded-lg border border-line bg-canvas py-2.5 text-sm font-medium text-ink hover:bg-ink/5 transition-colors">
             Cancel
           </button>
           <button onClick={() => onSave(booking.id, new Date(startVal).toISOString(), endVal ? new Date(endVal).toISOString() : null, previewMins)}
             disabled={!canSave}
-            className="flex-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 disabled:opacity-40 transition-all shadow-lg shadow-blue-500/20">
+            className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-40 transition-all">
             Save
           </button>
         </div>
-        <div className="mt-5 border-t border-white/5 pt-4">
+        <div className="mt-5 border-t border-line pt-4">
           {!confirmReset ? (
             <button onClick={() => setConfirmReset(true)}
-              className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-red-400 transition-colors">
+              className="flex items-center gap-1.5 text-xs text-muted hover:text-bad transition-colors">
               <RotateCcw size={11} />
               Reset timer
             </button>
           ) : (
             <div className="space-y-2.5">
-              <p className="text-xs text-slate-400">Are you sure? This will clear the job timer.</p>
+              <p className="text-xs text-ink-2">Are you sure? This will clear the job timer.</p>
               <div className="flex gap-2">
                 <button onClick={() => setConfirmReset(false)}
-                  className="flex-1 rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 transition-colors">
+                  className="flex-1 rounded-lg border border-line bg-canvas py-1.5 text-xs font-medium text-ink hover:bg-ink/5 transition-colors">
                   Keep
                 </button>
                 <button onClick={() => { onReset(booking.id); onClose() }}
-                  className="flex-1 rounded-lg border border-red-500/20 bg-red-500/10 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/20 transition-colors">
+                  className="flex-1 rounded-lg border border-red-200 bg-red-50 py-1.5 text-xs font-medium text-bad hover:bg-red-100 transition-colors">
                   Clear timer
                 </button>
               </div>
@@ -258,61 +258,61 @@ function ManualDurationModal({ booking, services, onSave, onReset, onClose }) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-[#0f1117] p-6 shadow-2xl">
-        <h2 className="text-base font-semibold text-white">Log Job Duration</h2>
-        <p className="mt-0.5 text-sm text-slate-400 truncate">{booking.client} · {svcName}</p>
+      <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-sm rounded-card border border-line bg-surface p-6 shadow-2xl">
+        <h2 className="text-base font-semibold text-ink">Log Job Duration</h2>
+        <p className="mt-0.5 text-sm text-ink-2 truncate">{booking.client} · {svcName}</p>
         <div className="mt-5">
-          <label className="block text-xs font-medium text-slate-400 mb-2">How long did this job take?</label>
+          <label className="block text-xs font-medium text-ink-2 mb-2">How long did this job take?</label>
           <div className="flex items-center gap-3">
             <div className="flex-1">
               <input type="number" min="0" max="23" value={hours} onChange={e => setHours(e.target.value)}
                 placeholder="0" autoFocus
-                className="w-full rounded-lg border border-white/10 bg-white/5 px-3.5 py-2.5 text-center text-sm text-white placeholder-slate-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/30" />
-              <p className="mt-1 text-center text-xs text-slate-500">hours</p>
+                className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-center text-sm text-ink placeholder-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30" />
+              <p className="mt-1 text-center text-xs text-muted">hours</p>
             </div>
-            <span className="pb-5 text-lg font-semibold text-slate-500">:</span>
+            <span className="pb-5 text-lg font-semibold text-muted">:</span>
             <div className="flex-1">
               <input type="number" min="0" max="59" value={minutes} onChange={e => setMinutes(e.target.value)}
                 placeholder="0"
-                className="w-full rounded-lg border border-white/10 bg-white/5 px-3.5 py-2.5 text-center text-sm text-white placeholder-slate-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/30" />
-              <p className="mt-1 text-center text-xs text-slate-500">minutes</p>
+                className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-center text-sm text-ink placeholder-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30" />
+              <p className="mt-1 text-center text-xs text-muted">minutes</p>
             </div>
           </div>
           {canSave && (
-            <p className="mt-3 text-xs text-slate-500">
-              Total: <span className="font-semibold text-slate-300">{formatDuration(totalMins)}</span>
+            <p className="mt-3 text-xs text-muted">
+              Total: <span className="font-semibold text-ink">{formatDuration(totalMins)}</span>
             </p>
           )}
         </div>
         <div className="mt-5 flex gap-2.5">
           <button onClick={onClose}
-            className="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors">
+            className="flex-1 rounded-lg border border-line bg-canvas py-2.5 text-sm font-medium text-ink hover:bg-ink/5 transition-colors">
             Cancel
           </button>
           <button onClick={() => canSave && onSave(booking.id, totalMins)} disabled={!canSave}
-            className="flex-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 disabled:opacity-40 transition-all shadow-lg shadow-blue-500/20">
+            className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-40 transition-all">
             Save
           </button>
         </div>
         {hasExisting && (
-          <div className="mt-5 border-t border-white/5 pt-4">
+          <div className="mt-5 border-t border-line pt-4">
             {!confirmClear ? (
               <button onClick={() => setConfirmClear(true)}
-                className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-red-400 transition-colors">
+                className="flex items-center gap-1.5 text-xs text-muted hover:text-bad transition-colors">
                 <RotateCcw size={11} />
                 Remove duration
               </button>
             ) : (
               <div className="space-y-2.5">
-                <p className="text-xs text-slate-400">Remove the logged duration?</p>
+                <p className="text-xs text-ink-2">Remove the logged duration?</p>
                 <div className="flex gap-2">
                   <button onClick={() => setConfirmClear(false)}
-                    className="flex-1 rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 transition-colors">
+                    className="flex-1 rounded-lg border border-line bg-canvas py-1.5 text-xs font-medium text-ink hover:bg-ink/5 transition-colors">
                     Keep
                   </button>
                   <button onClick={() => { onReset(booking.id); onClose() }}
-                    className="flex-1 rounded-lg border border-red-500/20 bg-red-500/10 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/20 transition-colors">
+                    className="flex-1 rounded-lg border border-red-200 bg-red-50 py-1.5 text-xs font-medium text-bad hover:bg-red-100 transition-colors">
                     Remove
                   </button>
                 </div>
@@ -330,10 +330,10 @@ function ManualDurationModal({ booking, services, onSave, onReset, onClose }) {
 function SheetAction({ icon: Icon, label, color, loading, onClick }) {
   return (
     <button onClick={onClick} disabled={loading}
-      className="w-full flex items-center gap-3.5 px-5 py-3.5 text-left hover:bg-white/[0.03] active:bg-white/[0.06] transition-colors disabled:opacity-40">
+      className="w-full flex items-center gap-3.5 px-5 py-3.5 text-left hover:bg-canvas active:bg-canvas transition-colors disabled:opacity-40">
       <Icon size={17} className={`shrink-0 ${color}`} />
-      <span className="text-sm text-slate-200">{label}</span>
-      {loading && <div className="ml-auto h-3.5 w-3.5 rounded-full border-2 border-slate-600 border-t-slate-300 animate-spin" />}
+      <span className="text-sm text-ink">{label}</span>
+      {loading && <div className="ml-auto h-3.5 w-3.5 rounded-full border-2 border-ink/20 border-t-slate-300 animate-spin" />}
     </button>
   )
 }
@@ -358,76 +358,76 @@ function BookingActionsSheet({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex flex-col justify-end">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative rounded-t-2xl border-t border-white/10 bg-[#0f1117]">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/5">
+      <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative rounded-t-2xl border-t border-line bg-surface">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-white truncate">{booking.client}</p>
-            <p className="text-xs text-slate-500 truncate">{svcName}</p>
+            <p className="text-sm font-semibold text-ink truncate">{booking.client}</p>
+            <p className="text-xs text-muted truncate">{svcName}</p>
           </div>
-          <button onClick={onClose} className="ml-4 shrink-0 rounded-lg p-1.5 text-slate-500 hover:text-white transition-colors">
+          <button onClick={onClose} className="ml-4 shrink-0 rounded-lg p-1.5 text-muted hover:text-ink transition-colors">
             <X size={16} />
           </button>
         </div>
         <div className="max-h-[65vh] overflow-y-auto pb-8">
           {booking.status !== 'completed' && noTimerAtAll && (
-            <SheetAction icon={Play} label="Start job timer" color="text-emerald-400"
+            <SheetAction icon={Play} label="Start job timer" color="text-ok"
               onClick={() => { onStartJob(booking.id); onClose() }} />
           )}
           {noTimerAtAll && (
-            <SheetAction icon={Clock} label="Log duration manually" color="text-blue-400"
+            <SheetAction icon={Clock} label="Log duration manually" color="text-accent"
               onClick={() => { onOpenManualDuration(booking); onClose() }} />
           )}
           {timerRunning && booking.status !== 'completed' && (
-            <SheetAction icon={Square} label="Stop job timer" color="text-red-400"
+            <SheetAction icon={Square} label="Stop job timer" color="text-bad"
               onClick={() => { onEndJob(booking.id); onClose() }} />
           )}
           {(timerRunning || timerEnded) && (
-            <SheetAction icon={Pencil} label="Edit timer" color="text-slate-300"
+            <SheetAction icon={Pencil} label="Edit timer" color="text-ink"
               onClick={() => { onOpenTimerManage(booking); onClose() }} />
           )}
           {manualDur && (
-            <SheetAction icon={Pencil} label="Edit logged duration" color="text-slate-300"
+            <SheetAction icon={Pencil} label="Edit logged duration" color="text-ink"
               onClick={() => { onOpenManualDuration(booking); onClose() }} />
           )}
           {anyTimerData && !confirmingReset && (
-            <SheetAction icon={RotateCcw} label="Reset timer" color="text-red-400"
+            <SheetAction icon={RotateCcw} label="Reset timer" color="text-bad"
               onClick={() => setConfirmingReset(true)} />
           )}
           {anyTimerData && confirmingReset && (
             <div className="px-5 py-3 space-y-2.5">
-              <p className="text-xs text-slate-400">Are you sure? This will clear the job timer.</p>
+              <p className="text-xs text-ink-2">Are you sure? This will clear the job timer.</p>
               <div className="flex gap-2">
                 <button onClick={() => setConfirmingReset(false)}
-                  className="flex-1 rounded-lg border border-white/10 bg-white/5 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 transition-colors">
+                  className="flex-1 rounded-lg border border-line bg-canvas py-2 text-xs font-medium text-ink hover:bg-ink/5 transition-colors">
                   Keep
                 </button>
                 <button onClick={() => { onResetTimer(booking.id); onClose() }}
-                  className="flex-1 rounded-lg border border-red-500/20 bg-red-500/10 py-2 text-xs font-medium text-red-400 hover:bg-red-500/20 transition-colors">
+                  className="flex-1 rounded-lg border border-red-200 bg-red-50 py-2 text-xs font-medium text-bad hover:bg-red-100 transition-colors">
                   Clear timer
                 </button>
               </div>
             </div>
           )}
-          <div className="mx-5 my-1 border-t border-white/5" />
-          <SheetAction icon={Pencil} label="Edit booking" color="text-slate-300"
+          <div className="mx-5 my-1 border-t border-line" />
+          <SheetAction icon={Pencil} label="Edit booking" color="text-ink"
             onClick={() => { onOpenEdit(booking); onClose() }} />
           <SheetAction icon={ClipboardList}
             label={conditionReportIds.has(booking.id) ? 'View condition report' : 'Add condition report'}
-            color={conditionReportIds.has(booking.id) ? 'text-emerald-400' : 'text-slate-300'}
+            color={conditionReportIds.has(booking.id) ? 'text-ok' : 'text-ink'}
             onClick={() => { onOpenCondition(booking); onClose() }} />
-          <SheetAction icon={Camera} label="View photos" color="text-sky-400"
+          <SheetAction icon={Camera} label="View photos" color="text-ink-2"
             onClick={() => { onOpenPhotos(booking); onClose() }} />
           {booking.status !== 'completed' && (
-            <SheetAction icon={CheckCircle2} label="Mark as complete" color="text-emerald-400"
+            <SheetAction icon={CheckCircle2} label="Mark as complete" color="text-ok"
               onClick={() => { onOpenComplete(booking); onClose() }} />
           )}
-          <SheetAction icon={FileDown} label="Download invoice PDF" color="text-blue-400"
+          <SheetAction icon={FileDown} label="Download invoice PDF" color="text-accent"
             loading={invoicing.has(booking.id)} onClick={() => { onInvoice(booking); onClose() }} />
-          <SheetAction icon={Send} label="Send invoice email" color="text-violet-400"
+          <SheetAction icon={Send} label="Send invoice email" color="text-ink-2"
             loading={emailInvoicing.has(booking.id)} onClick={() => { onSendInvoice(booking); onClose() }} />
-          <div className="mx-5 my-1 border-t border-white/5" />
-          <SheetAction icon={Trash2} label="Delete booking" color="text-red-400"
+          <div className="mx-5 my-1 border-t border-line" />
+          <SheetAction icon={Trash2} label="Delete booking" color="text-bad"
             onClick={() => { onDeleteBooking(booking.id); onClose() }} />
         </div>
       </div>
@@ -443,37 +443,37 @@ function CompleteWithTipModal({ booking, services, onConfirm, onCancel }) {
   const svcName = bookingServiceNames(booking, services)
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onCancel} />
-      <div className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-[#0f1117] p-6 shadow-2xl">
-        <h2 className="text-base font-semibold text-white">Mark as Complete</h2>
-        <p className="mt-0.5 text-sm text-slate-400 truncate">{booking.client} · {svcName}</p>
+      <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onCancel} />
+      <div className="relative w-full max-w-sm rounded-card border border-line bg-surface p-6 shadow-2xl">
+        <h2 className="text-base font-semibold text-ink">Mark as Complete</h2>
+        <p className="mt-0.5 text-sm text-ink-2 truncate">{booking.client} · {svcName}</p>
         <div className="mt-5">
-          <label className="block text-xs font-medium text-slate-400 mb-1.5">
-            Add a tip? <span className="text-slate-600">(optional)</span>
+          <label className="block text-xs font-medium text-ink-2 mb-1.5">
+            Add a tip? <span className="text-muted">(optional)</span>
           </label>
           <div className="relative">
-            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500">$</span>
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-muted">$</span>
             <input
               type="number" min="0" step="0.01"
               value={tip}
               onChange={e => setTip(e.target.value)}
               placeholder="0.00"
               autoFocus
-              className="w-full rounded-lg border border-white/10 bg-white/5 pl-7 pr-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              className="w-full rounded-lg border border-line bg-surface pl-7 pr-3.5 py-2.5 text-sm text-ink placeholder-muted focus:border-green-200 focus:outline-none focus:ring-1 focus:ring-ok/30"
             />
           </div>
         </div>
         <div className="mt-5 flex gap-2.5">
           <button onClick={onCancel}
-            className="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors">
+            className="flex-1 rounded-lg border border-line bg-canvas py-2.5 text-sm font-medium text-ink hover:bg-ink/5 transition-colors">
             Cancel
           </button>
           <button onClick={() => onConfirm(0)}
-            className="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors">
+            className="flex-1 rounded-lg border border-line bg-canvas py-2.5 text-sm font-medium text-ink hover:bg-ink/5 transition-colors">
             No Tip
           </button>
           <button onClick={() => onConfirm(Math.max(0, parseFloat(tip) || 0))}
-            className="flex-1 rounded-lg bg-gradient-to-r from-emerald-600 to-green-600 py-2.5 text-sm font-semibold text-white hover:from-emerald-500 hover:to-green-500 transition-all shadow-lg shadow-emerald-500/20">
+            className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-all">
             Complete
           </button>
         </div>
@@ -516,12 +516,12 @@ function StatusBadge({ status, onClick }) {
 function SkeletonRow() {
   return (
     <tr className="animate-pulse">
-      <td className="px-5 py-3.5"><div className="flex items-center gap-2.5"><div className="h-7 w-7 rounded-full bg-white/5" /><div className="h-3 w-24 rounded-full bg-white/5" /></div></td>
-      <td className="px-5 py-3.5"><div className="h-3 w-28 rounded-full bg-white/5" /></td>
-      <td className="px-5 py-3.5"><div className="h-3 w-16 rounded-full bg-white/5" /></td>
-      <td className="px-5 py-3.5"><div className="h-3 w-16 rounded-full bg-white/5" /></td>
-      <td className="px-5 py-3.5"><div className="h-5 w-20 rounded-full bg-white/5" /></td>
-      <td className="px-5 py-3.5 text-right"><div className="ml-auto h-3 w-10 rounded-full bg-white/5" /></td>
+      <td className="px-5 py-3.5"><div className="flex items-center gap-2.5"><div className="h-7 w-7 rounded-full bg-canvas" /><div className="h-3 w-24 rounded-full bg-canvas" /></div></td>
+      <td className="px-5 py-3.5"><div className="h-3 w-28 rounded-full bg-canvas" /></td>
+      <td className="px-5 py-3.5"><div className="h-3 w-16 rounded-full bg-canvas" /></td>
+      <td className="px-5 py-3.5"><div className="h-3 w-16 rounded-full bg-canvas" /></td>
+      <td className="px-5 py-3.5"><div className="h-5 w-20 rounded-full bg-canvas" /></td>
+      <td className="px-5 py-3.5 text-right"><div className="ml-auto h-3 w-10 rounded-full bg-canvas" /></td>
       <td className="pr-4" />
     </tr>
   )
@@ -529,7 +529,7 @@ function SkeletonRow() {
 
 function Th({ children, right }) {
   return (
-    <th className={`px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 ${right ? 'text-right' : 'text-left'}`}>
+    <th className={`px-5 py-3 text-xs font-semibold uppercase tracking-wider text-muted ${right ? 'text-right' : 'text-left'}`}>
       {children}
     </th>
   )
@@ -980,18 +980,18 @@ export default function Bookings() {
         <div className="space-y-2 md:space-y-0">
           <div className="flex items-center gap-3">
             <div className="relative flex-1">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
               <input
                 type="text"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Search by client name…"
-                className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                className="w-full rounded-lg border border-line bg-surface py-2 pl-9 pr-3 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
               />
             </div>
             <button
               onClick={openNewBookingForm}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-all"
             >
               <Plus size={15} />
               <span className="hidden sm:inline">New Booking</span>
@@ -999,20 +999,20 @@ export default function Bookings() {
             </button>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <div className="flex rounded-lg border border-white/10 bg-white/5 p-0.5">
+            <div className="flex rounded-lg border border-line bg-canvas p-0.5">
               {[['upcoming', 'Upcoming'], ['completed', 'Completed'], ['all', 'All']].map(([val, label]) => (
                 <button
                   key={val}
                   onClick={() => setFilterTab(val)}
                   className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                    filterTab === val ? 'bg-white/10 text-white' : 'text-slate-500 hover:text-slate-300'
+                    filterTab === val ? 'bg-ink/5 text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >
                   {label}
                 </button>
               ))}
             </div>
-            <div className="flex rounded-lg border border-white/10 bg-white/5 p-0.5">
+            <div className="flex rounded-lg border border-line bg-canvas p-0.5">
               <ViewBtn active={view === 'list'}     onClick={() => setView('list')}>
                 <List size={14} /><span>List</span>
               </ViewBtn>
@@ -1026,12 +1026,12 @@ export default function Bookings() {
         {/* Avg duration stats */}
         {durationStats.length > 0 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-            <span className="shrink-0 text-xs text-slate-600 flex items-center gap-1"><Clock size={11} /> Avg:</span>
+            <span className="shrink-0 text-xs text-muted flex items-center gap-1"><Clock size={11} /> Avg:</span>
             {durationStats.map(({ name, avg, count }) => (
-              <span key={name} className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-slate-400 whitespace-nowrap">
+              <span key={name} className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-0.5 text-xs text-ink-2 whitespace-nowrap">
                 {name}
-                <span className="font-semibold text-slate-300">{formatDuration(avg)}</span>
-                <span className="text-slate-600">×{count}</span>
+                <span className="font-semibold text-ink">{formatDuration(avg)}</span>
+                <span className="text-muted">×{count}</span>
               </span>
             ))}
           </div>
@@ -1042,10 +1042,10 @@ export default function Bookings() {
           loading || sorted.length > 0 ? (
             <>
               {/* Desktop table */}
-              <div className="hidden md:block rounded-2xl border border-white/10 bg-dark-surface overflow-hidden">
+              <div className="hidden md:block rounded-card border border-line bg-surface overflow-hidden">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-white/5 bg-white/[0.02]">
+                    <tr className="border-b border-line bg-canvas">
                       <Th>Client</Th>
                       <Th>Service</Th>
                       <Th>Date</Th>
@@ -1055,34 +1055,34 @@ export default function Bookings() {
                       <th className="w-10" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-line">
                     {loading
                       ? Array.from({ length: 4 }).map((_, i) => <SkeletonRow key={i} />)
                       : sorted.map(b => (
                         <Fragment key={b.id}>
-                        <tr className="group hover:bg-white/[0.025] transition-colors">
+                        <tr className="group hover:bg-canvas transition-colors">
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-2.5">
-                              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-xs font-bold text-slate-300">
+                              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-canvas text-xs font-bold text-ink">
                                 {initials(b.client)}
                               </div>
-                              <span className="font-medium text-white whitespace-nowrap">{b.client}</span>
+                              <span className="font-medium text-ink whitespace-nowrap">{b.client}</span>
                             </div>
                           </td>
-                          <td className="px-5 py-3.5 text-slate-400">
+                          <td className="px-5 py-3.5 text-ink-2">
                             <div className="space-y-1">
                               <ServiceCell booking={b} services={services} />
                               <EmployeeChip booking={b} employees={employees} />
                             </div>
                           </td>
-                          <td className="px-5 py-3.5 text-slate-400 whitespace-nowrap">{formatDate(b.date)}</td>
-                          <td className="px-5 py-3.5 text-slate-400 whitespace-nowrap">{formatTime(b.time)}</td>
+                          <td className="px-5 py-3.5 text-ink-2 whitespace-nowrap">{formatDate(b.date)}</td>
+                          <td className="px-5 py-3.5 text-ink-2 whitespace-nowrap">{formatTime(b.time)}</td>
                           <td className="px-5 py-3.5">
                             <StatusBadge status={b.status} onClick={() => cycleStatus(b.id)} />
                           </td>
                           <td className="px-5 py-3.5 text-right">
-                            <p className="font-semibold text-white">${b.price}</p>
-                            {b.tip > 0 && <p className="text-xs text-emerald-400">+${b.tip} tip</p>}
+                            <p className="font-semibold text-ink">${b.price}</p>
+                            {b.tip > 0 && <p className="text-xs text-ok">+${b.tip} tip</p>}
                           </td>
                           <td className="pr-2">
                             <div className="flex items-center justify-end gap-1">
@@ -1090,51 +1090,51 @@ export default function Bookings() {
                               {b.status !== 'completed' && !b.job_started_at && !b.job_duration_minutes && (
                                 <>
                                   <button onClick={() => startJob(b.id)} title="Start job timer"
-                                    className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs text-slate-500 hover:text-emerald-400 hover:border-emerald-500/30 transition-colors">
+                                    className="flex items-center gap-1 rounded-full border border-line bg-canvas px-2 py-0.5 text-xs text-muted hover:text-ok hover:border-green-200 transition-colors">
                                     <Play size={9} /><span>Start</span>
                                   </button>
                                   <button onClick={() => setManualDurationBooking(b)} title="Log duration manually"
-                                    className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs text-slate-500 hover:text-blue-400 hover:border-blue-500/30 transition-colors">
+                                    className="flex items-center gap-1 rounded-full border border-line bg-canvas px-2 py-0.5 text-xs text-muted hover:text-accent hover:border-accent/40 transition-colors">
                                     <Clock size={9} /><span>Log</span>
                                   </button>
                                 </>
                               )}
                               {b.job_started_at && !b.job_ended_at && (
                                 <>
-                                  <span className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-mono font-medium text-emerald-400">
+                                  <span className="flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-mono font-medium text-ok">
                                     <Timer size={9} />
                                     <LiveTimer startedAt={b.job_started_at} />
                                   </span>
                                   <button onClick={() => endJob(b.id)} title="Stop timer"
-                                    className="rounded-lg p-1.5 text-emerald-500 hover:bg-red-500/10 hover:text-red-400 transition-colors">
+                                    className="rounded-lg p-1.5 text-ok hover:bg-red-50 hover:text-bad transition-colors">
                                     <Square size={13} />
                                   </button>
                                   <button onClick={() => setTimerManageBooking(b)} title="Edit or reset timer"
-                                    className="rounded-lg p-1.5 text-slate-600 hover:bg-white/10 hover:text-slate-400 transition-colors">
+                                    className="rounded-lg p-1.5 text-muted hover:bg-ink/5 hover:text-ink-2 transition-colors">
                                     <Pencil size={11} />
                                   </button>
                                 </>
                               )}
                               {b.job_started_at && b.job_ended_at && (
                                 <>
-                                  <span className="flex items-center gap-1 text-xs text-slate-500">
+                                  <span className="flex items-center gap-1 text-xs text-muted">
                                     <Clock size={10} />
                                     {formatDuration(b.job_duration_minutes)}
                                   </span>
                                   <button onClick={() => setTimerManageBooking(b)} title="Edit or reset timer"
-                                    className="rounded-lg p-1.5 text-slate-600 hover:bg-white/10 hover:text-slate-400 transition-colors">
+                                    className="rounded-lg p-1.5 text-muted hover:bg-ink/5 hover:text-ink-2 transition-colors">
                                     <Pencil size={11} />
                                   </button>
                                 </>
                               )}
                               {!b.job_started_at && b.job_duration_minutes > 0 && (
                                 <>
-                                  <span className="flex items-center gap-1 text-xs text-slate-500">
+                                  <span className="flex items-center gap-1 text-xs text-muted">
                                     <Clock size={10} />
                                     {formatDuration(b.job_duration_minutes)}
                                   </span>
                                   <button onClick={() => setManualDurationBooking(b)} title="Edit duration"
-                                    className="rounded-lg p-1.5 text-slate-600 hover:bg-white/10 hover:text-slate-400 transition-colors">
+                                    className="rounded-lg p-1.5 text-muted hover:bg-ink/5 hover:text-ink-2 transition-colors">
                                     <Pencil size={11} />
                                   </button>
                                 </>
@@ -1142,34 +1142,34 @@ export default function Bookings() {
                               {/* Hover-visible admin actions */}
                               <div className="invisible group-hover:visible flex items-center gap-1">
                                 <button onClick={() => setEditingBooking(b)}
-                                  className="rounded-lg p-1.5 text-slate-600 hover:bg-white/10 hover:text-white transition-colors" title="Edit booking">
+                                  className="rounded-lg p-1.5 text-muted hover:bg-ink/5 hover:text-ink transition-colors" title="Edit booking">
                                   <Pencil size={14} />
                                 </button>
                                 <button onClick={() => openConditionReportGated(b)}
-                                  className={`rounded-lg p-1.5 transition-colors ${conditionReportIds.has(b.id) ? 'text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-400' : 'text-slate-600 hover:bg-emerald-500/10 hover:text-emerald-400'}`}
+                                  className={`rounded-lg p-1.5 transition-colors ${conditionReportIds.has(b.id) ? 'text-ok hover:bg-green-50 hover:text-ok' : 'text-muted hover:bg-green-50 hover:text-ok'}`}
                                   title={conditionReportIds.has(b.id) ? 'View condition report' : 'Add condition report'}>
                                   <ClipboardList size={14} />
                                 </button>
                                 <button onClick={() => openPhotosGated(b)}
-                                  className="rounded-lg p-1.5 text-slate-600 hover:bg-sky-500/10 hover:text-sky-400 transition-colors" title="View photos">
+                                  className="rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink-2 transition-colors" title="View photos">
                                   <Camera size={14} />
                                 </button>
                                 {b.status !== 'completed' && (
                                   <button onClick={() => setCompletingBooking(b)} title="Mark as complete"
-                                    className="rounded-lg p-1.5 text-slate-600 hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors">
+                                    className="rounded-lg p-1.5 text-muted hover:bg-green-50 hover:text-ok transition-colors">
                                     <CheckCircle2 size={14} />
                                   </button>
                                 )}
                                 <button onClick={() => handleInvoice(b)} disabled={invoicing.has(b.id)}
-                                  className="rounded-lg p-1.5 text-slate-600 hover:bg-blue-500/10 hover:text-blue-400 transition-colors disabled:opacity-40" title="Download invoice PDF">
+                                  className="rounded-lg p-1.5 text-muted hover:bg-accent-tint hover:text-accent transition-colors disabled:opacity-40" title="Download invoice PDF">
                                   <FileDown size={14} />
                                 </button>
                                 <button onClick={() => sendInvoiceEmailGated(b)} disabled={emailInvoicing.has(b.id)}
-                                  className="rounded-lg p-1.5 text-slate-600 hover:bg-violet-500/10 hover:text-violet-400 transition-colors disabled:opacity-40" title="Send invoice email to client">
+                                  className="rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink-2 transition-colors disabled:opacity-40" title="Send invoice email to client">
                                   <Send size={14} />
                                 </button>
                                 <button onClick={() => deleteBooking(b.id)}
-                                  className="rounded-lg p-1.5 text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-colors" title="Delete booking">
+                                  className="rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-bad transition-colors" title="Delete booking">
                                   <Trash2 size={14} />
                                 </button>
                               </div>
@@ -1178,17 +1178,17 @@ export default function Bookings() {
                         </tr>
                         {/* Inline photo strip */}
                         {(photosByBooking[b.id] ?? []).length > 0 && (
-                          <tr className="border-b border-white/5">
+                          <tr className="border-b border-line">
                             <td colSpan={7} className="px-5 pb-3 pt-0">
                               <div className="flex items-center gap-1.5 overflow-x-auto">
                                 {(photosByBooking[b.id] ?? []).slice(0, 6).map((photo, i) => (
                                   <button
                                     key={photo.id}
                                     onClick={() => setLightbox({ photos: photosByBooking[b.id], index: i })}
-                                    className="relative shrink-0 h-11 w-16 overflow-hidden rounded-lg border border-white/10 hover:border-white/30 transition-colors"
+                                    className="relative shrink-0 h-11 w-16 overflow-hidden rounded-lg border border-line hover:border-ink/20 transition-colors"
                                   >
                                     <img src={photo.src} alt="" className="h-full w-full object-cover" loading="lazy" />
-                                    <span className={`absolute bottom-0.5 left-0.5 rounded px-1 text-[9px] font-bold leading-4 ${photo.photo_type === 'after' ? 'bg-emerald-500/80 text-white' : 'bg-blue-500/80 text-white'}`}>
+                                    <span className={`absolute bottom-0.5 left-0.5 rounded px-1 text-[9px] font-bold leading-4 ${photo.photo_type === 'after' ? 'bg-ok text-white' : 'bg-accent text-white'}`}>
                                       {photo.photo_type === 'after' ? 'A' : 'B'}
                                     </span>
                                   </button>
@@ -1196,7 +1196,7 @@ export default function Bookings() {
                                 {(photosByBooking[b.id] ?? []).length > 6 && (
                                   <button
                                     onClick={() => openPhotosGated(b)}
-                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-xs text-slate-500 hover:bg-white/10"
+                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-xs text-muted hover:bg-ink/5"
                                   >
                                     +{(photosByBooking[b.id] ?? []).length - 6}
                                   </button>
@@ -1216,28 +1216,28 @@ export default function Bookings() {
               <div className="md:hidden space-y-2">
                 {loading
                   ? Array.from({ length: 3 }).map((_, i) => (
-                    <div key={i} className="animate-pulse rounded-2xl border border-white/10 bg-dark-surface p-4 space-y-3">
+                    <div key={i} className="animate-pulse rounded-card border border-line bg-surface p-4 space-y-3">
                       <div className="flex justify-between">
-                        <div className="h-3 w-28 rounded-full bg-white/5" />
-                        <div className="h-5 w-16 rounded-full bg-white/5" />
+                        <div className="h-3 w-28 rounded-full bg-canvas" />
+                        <div className="h-5 w-16 rounded-full bg-canvas" />
                       </div>
-                      <div className="h-2.5 w-40 rounded-full bg-white/5" />
+                      <div className="h-2.5 w-40 rounded-full bg-canvas" />
                       <div className="flex justify-between">
-                        <div className="h-2.5 w-24 rounded-full bg-white/5" />
-                        <div className="h-4 w-12 rounded-full bg-white/5" />
+                        <div className="h-2.5 w-24 rounded-full bg-canvas" />
+                        <div className="h-4 w-12 rounded-full bg-canvas" />
                       </div>
                     </div>
                   ))
                   : sorted.map(b => (
-                    <div key={b.id} className="rounded-2xl border border-white/10 bg-dark-surface p-4">
+                    <div key={b.id} className="rounded-card border border-line bg-surface p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-xs font-bold text-slate-300">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-canvas text-xs font-bold text-ink">
                             {initials(b.client)}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-white truncate">{b.client}</p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-sm font-medium text-ink truncate">{b.client}</p>
+                            <p className="text-xs text-muted">
                               <ServiceCell booking={b} services={services} />
                             </p>
                             {b.assignedEmployeeIds?.length > 0 && (
@@ -1248,24 +1248,24 @@ export default function Bookings() {
                           </div>
                         </div>
                         <div className="shrink-0 text-right">
-                          <p className="text-sm font-semibold text-white">${b.price}</p>
-                          {b.tip > 0 && <p className="text-xs text-emerald-400">+${b.tip} tip</p>}
+                          <p className="text-sm font-semibold text-ink">${b.price}</p>
+                          {b.tip > 0 && <p className="text-xs text-ok">+${b.tip} tip</p>}
                         </div>
                       </div>
-                      <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
+                      <div className="mt-2 flex items-center gap-2 text-xs text-muted">
                         <CalendarDays size={11} />
                         <span>{formatDate(b.date)}, {formatTime(b.time)}</span>
                       </div>
                       {b.job_started_at && !b.job_ended_at && (
                         <div className="mt-1.5">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-mono font-medium text-emerald-400">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-mono font-medium text-ok">
                             <Timer size={9} />
                             <LiveTimer startedAt={b.job_started_at} />
                           </span>
                         </div>
                       )}
                       {((b.job_started_at && b.job_ended_at) || (!b.job_started_at && b.job_duration_minutes > 0)) && (
-                        <div className="mt-1.5 flex items-center gap-1 text-xs text-slate-500">
+                        <div className="mt-1.5 flex items-center gap-1 text-xs text-muted">
                           <Clock size={10} />
                           <span>{formatDuration(b.job_duration_minutes)}</span>
                         </div>
@@ -1274,7 +1274,7 @@ export default function Bookings() {
                         <StatusBadge status={b.status} onClick={() => cycleStatus(b.id)} />
                         <button
                           onClick={() => setMobileActionsBooking(b)}
-                          className="rounded-lg p-2 text-slate-500 hover:bg-white/10 hover:text-white transition-colors"
+                          className="rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-ink transition-colors"
                           title="Actions"
                         >
                           <MoreHorizontal size={18} />
@@ -1283,15 +1283,15 @@ export default function Bookings() {
 
                       {/* Inline photo strip (mobile) */}
                       {(photosByBooking[b.id] ?? []).length > 0 && (
-                        <div className="mt-3 flex gap-1.5 overflow-x-auto border-t border-white/5 pt-3">
+                        <div className="mt-3 flex gap-1.5 overflow-x-auto border-t border-line pt-3">
                           {(photosByBooking[b.id] ?? []).slice(0, 5).map((photo, i) => (
                             <button
                               key={photo.id}
                               onClick={() => setLightbox({ photos: photosByBooking[b.id], index: i })}
-                              className="relative shrink-0 h-14 w-20 overflow-hidden rounded-lg border border-white/10"
+                              className="relative shrink-0 h-14 w-20 overflow-hidden rounded-lg border border-line"
                             >
                               <img src={photo.src} alt="" className="h-full w-full object-cover" loading="lazy" />
-                              <span className={`absolute bottom-0.5 left-0.5 rounded px-1 text-[9px] font-bold leading-4 ${photo.photo_type === 'after' ? 'bg-emerald-500/80 text-white' : 'bg-blue-500/80 text-white'}`}>
+                              <span className={`absolute bottom-0.5 left-0.5 rounded px-1 text-[9px] font-bold leading-4 ${photo.photo_type === 'after' ? 'bg-ok text-white' : 'bg-accent text-white'}`}>
                                 {photo.photo_type === 'after' ? 'After' : 'Before'}
                               </span>
                             </button>
@@ -1299,7 +1299,7 @@ export default function Bookings() {
                           {(photosByBooking[b.id] ?? []).length > 5 && (
                             <button
                               onClick={() => openPhotosGated(b)}
-                              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-xs text-slate-500"
+                              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-xs text-muted"
                             >
                               +{(photosByBooking[b.id] ?? []).length - 5}
                             </button>
@@ -1397,13 +1397,13 @@ export default function Bookings() {
               key={t.id}
               className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl backdrop-blur-md animate-fade-in-up whitespace-nowrap ${
                 t.type === 'error'
-                  ? 'border-red-500/20 bg-[#0f1117] text-red-300'
-                  : 'border-emerald-500/20 bg-[#0f1117] text-emerald-300'
+                  ? 'border-red-200 bg-surface text-bad'
+                  : 'border-green-200 bg-surface text-ok'
               }`}
             >
               {t.type === 'error'
-                ? <AlertTriangle size={14} className="shrink-0 text-red-400" />
-                : <CheckCircle2 size={14} className="shrink-0 text-emerald-400" />
+                ? <AlertTriangle size={14} className="shrink-0 text-bad" />
+                : <CheckCircle2 size={14} className="shrink-0 text-ok" />
               }
               {t.message}
             </div>
@@ -1422,7 +1422,7 @@ function ServiceCell({ booking, services }) {
     return (
       <span>
         {first}
-        <span className="ml-1.5 text-slate-500">+{extra} more</span>
+        <span className="ml-1.5 text-muted">+{extra} more</span>
       </span>
     )
   }
@@ -1435,7 +1435,7 @@ function EmployeeChip({ booking, employees }) {
   if (!ids?.length) return null
   const names = ids.map(id => employees.find(e => e.id === id)?.name?.split(' ')[0] ?? '?').filter(Boolean)
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-teal-500/20 bg-teal-500/5 px-2 py-0.5 text-[10px] font-medium text-teal-400">
+    <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent-tint px-2 py-0.5 text-xs font-medium text-accent">
       <UserCheck size={9} />
       {names.slice(0, 2).join(', ')}{names.length > 2 ? ` +${names.length - 2}` : ''}
     </span>
@@ -1447,7 +1447,7 @@ function ViewBtn({ active, onClick, children }) {
     <button
       onClick={onClick}
       className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-        active ? 'bg-white/10 text-white' : 'text-slate-500 hover:text-slate-300'
+        active ? 'bg-ink/5 text-ink' : 'text-muted hover:text-ink'
       }`}
     >
       {children}
@@ -1457,14 +1457,14 @@ function ViewBtn({ active, onClick, children }) {
 
 function FetchError({ onRetry }) {
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-4">
+    <div className="flex items-center justify-between rounded-card border border-red-200 bg-red-50 px-5 py-4">
       <div className="flex items-center gap-3">
-        <AlertTriangle size={15} className="shrink-0 text-red-400" />
-        <p className="text-sm text-red-300">Something went wrong loading your bookings.</p>
+        <AlertTriangle size={15} className="shrink-0 text-bad" />
+        <p className="text-sm text-bad">Something went wrong loading your bookings.</p>
       </div>
       <button
         onClick={onRetry}
-        className="flex shrink-0 items-center gap-1.5 ml-4 text-xs font-medium text-red-400 hover:text-red-300 transition-colors"
+        className="flex shrink-0 items-center gap-1.5 ml-4 text-xs font-medium text-bad hover:text-bad transition-colors"
       >
         <RefreshCw size={12} />
         Try again
@@ -1475,20 +1475,20 @@ function FetchError({ onRetry }) {
 
 function EmptyState({ query, onNew }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-dark-surface py-20 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-        <CalendarDays size={24} className="text-slate-500" />
+    <div className="flex flex-col items-center justify-center rounded-card border border-line bg-surface py-20 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-card border border-line bg-canvas">
+        <CalendarDays size={24} className="text-muted" />
       </div>
-      <p className="mt-4 text-sm font-medium text-slate-300">
+      <p className="mt-4 text-sm font-medium text-ink">
         {query ? 'No bookings match your search.' : 'No bookings yet.'}
       </p>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-muted">
         {query ? 'Try a different search term.' : 'Schedule your first job to get started.'}
       </p>
       {!query && (
         <button
           onClick={onNew}
-          className="mt-5 flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20"
+          className="mt-5 flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-all"
         >
           <Plus size={14} />
           Schedule your first job

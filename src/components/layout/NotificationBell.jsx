@@ -14,10 +14,10 @@ function timeAgo(ts) {
 }
 
 const TYPE_CONFIG = {
-  new_booking: { Icon: UserPlus, color: 'text-blue-400',   bg: 'bg-blue-500/10'   },
-  upcoming:    { Icon: Calendar, color: 'text-violet-400', bg: 'bg-violet-500/10' },
+  new_booking: { Icon: UserPlus, color: 'text-accent',   bg: 'bg-accent-tint'   },
+  upcoming:    { Icon: Calendar, color: 'text-ink-2', bg: 'bg-canvas' },
 }
-const DEFAULT_CONFIG = { Icon: Bell, color: 'text-slate-400', bg: 'bg-slate-500/10' }
+const DEFAULT_CONFIG = { Icon: Bell, color: 'text-ink-2', bg: 'bg-canvas' }
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -57,16 +57,16 @@ export default function NotificationBell() {
       {/* Bell button */}
       <button
         onClick={() => setOpen(o => !o)}
-        aria-label="Notifications"
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         className={`relative rounded-lg p-2 transition-colors ${
           open
-            ? 'bg-white/10 text-slate-200'
-            : 'text-slate-500 hover:bg-white/5 hover:text-slate-300'
+            ? 'bg-ink/5 text-ink'
+            : 'text-muted hover:bg-canvas hover:text-ink'
         }`}
       >
         <Bell size={18} />
         {unreadCount > 0 && (
-          <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-0.5 text-[9px] font-bold leading-none text-white ring-2 ring-dark-base">
+          <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-bad px-0.5 text-[9px] font-bold leading-none text-white ring-2 ring-surface">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -74,14 +74,14 @@ export default function NotificationBell() {
 
       {/* Dropdown */}
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-white/10 bg-dark-surface shadow-2xl shadow-black/50 animate-fade-in">
+        <div className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-card border border-line bg-surface animate-fade-in">
 
           {/* Header row */}
-          <div className="flex items-center justify-between border-b border-white/5 px-4 py-3">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-white">Notifications</span>
+              <span className="text-sm font-semibold text-ink">Notifications</span>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-red-500/15 px-1.5 py-0.5 text-[10px] font-bold text-red-400">
+                <span className="rounded-full bg-red-50 px-1.5 py-0.5 text-xs font-bold text-bad">
                   {unreadCount}
                 </span>
               )}
@@ -90,7 +90,7 @@ export default function NotificationBell() {
               {unreadCount > 0 && (
                 <button
                   onClick={markAllRead}
-                  className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] text-slate-500 transition-colors hover:bg-white/5 hover:text-slate-300"
+                  className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-canvas hover:text-ink"
                 >
                   <CheckCheck size={12} />
                   All read
@@ -98,7 +98,7 @@ export default function NotificationBell() {
               )}
               <button
                 onClick={() => setOpen(false)}
-                className="rounded-md p-1 text-slate-600 transition-colors hover:bg-white/5 hover:text-slate-400"
+                className="rounded-md p-1 text-muted transition-colors hover:bg-canvas hover:text-ink-2"
               >
                 <X size={13} />
               </button>
@@ -106,13 +106,13 @@ export default function NotificationBell() {
           </div>
 
           {/* List */}
-          <div className="max-h-[400px] overflow-y-auto divide-y divide-white/[0.04]">
+          <div className="max-h-[400px] overflow-y-auto divide-y divide-line">
             {notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 py-12">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5">
-                  <Bell size={18} className="text-slate-600" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-canvas">
+                  <Bell size={18} className="text-muted" />
                 </div>
-                <p className="text-sm text-slate-600">All caught up!</p>
+                <p className="text-sm text-muted">All caught up!</p>
               </div>
             ) : (
               notifications.map(notif => {
@@ -121,8 +121,8 @@ export default function NotificationBell() {
                   <button
                     key={notif.id}
                     onClick={() => handleClick(notif)}
-                    className={`group flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.04] ${
-                      !notif.read ? 'bg-blue-500/[0.04]' : ''
+                    className={`group flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-canvas ${
+                      !notif.read ? 'bg-accent-tint' : ''
                     }`}
                   >
                     {/* Icon badge */}
@@ -133,15 +133,15 @@ export default function NotificationBell() {
                     {/* Text */}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <p className={`text-[13px] font-medium leading-snug ${notif.read ? 'text-slate-400' : 'text-white'}`}>
+                        <p className={`text-[13px] font-medium leading-snug ${notif.read ? 'text-ink-2' : 'text-ink'}`}>
                           {notif.title}
                         </p>
-                        <span className="shrink-0 text-[10px] text-slate-600 tabular-nums">
+                        <span className="shrink-0 text-xs text-muted tabular-nums">
                           {timeAgo(notif.created_at)}
                         </span>
                       </div>
                       {notif.message && (
-                        <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                        <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted">
                           {notif.message}
                         </p>
                       )}
@@ -149,7 +149,7 @@ export default function NotificationBell() {
 
                     {/* Unread dot */}
                     {!notif.read && (
-                      <div className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-400" />
+                      <div className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                     )}
                   </button>
                 )
@@ -159,8 +159,8 @@ export default function NotificationBell() {
 
           {/* Footer — only when there are notifications */}
           {notifications.length > 0 && (
-            <div className="border-t border-white/5 px-4 py-2.5">
-              <p className="text-center text-[11px] text-slate-600">
+            <div className="border-t border-line px-4 py-2.5">
+              <p className="text-center text-xs text-muted">
                 {notifications.length} notification{notifications.length !== 1 ? 's' : ''}
                 {unreadCount > 0 ? ` · ${unreadCount} unread` : ' · all read'}
               </p>

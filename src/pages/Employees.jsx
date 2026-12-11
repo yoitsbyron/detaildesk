@@ -91,18 +91,18 @@ function EmployeePayCard({ empData }) {
   const missingHours = emp.pay_type === 'hourly' && rows.some(r => !r.hours_worked)
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-dark-surface overflow-hidden">
+    <div className="rounded-card border border-line bg-surface overflow-hidden">
       {/* Summary row */}
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center gap-4 px-5 py-4 hover:bg-white/[0.02] transition-colors"
+        className="w-full flex items-center gap-4 px-5 py-4 hover:bg-canvas transition-colors"
       >
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 text-sm font-bold text-white shadow shadow-teal-500/20">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-white shadow">
           {emp.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
         </div>
         <div className="flex-1 min-w-0 text-left">
-          <p className="text-sm font-semibold text-white truncate">{emp.name}</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-sm font-semibold text-ink truncate">{emp.name}</p>
+          <p className="text-xs text-muted">
             {emp.pay_type === 'hourly'
               ? `$${emp.pay_rate}/hr · ${rows.length} job${rows.length !== 1 ? 's' : ''}`
               : `${emp.pay_rate}% commission · ${rows.length} job${rows.length !== 1 ? 's' : ''}`}
@@ -110,43 +110,43 @@ function EmployeePayCard({ empData }) {
         </div>
         <div className="shrink-0 text-right mr-2">
           {totalHours != null && (
-            <p className="text-xs text-slate-500 mb-0.5">
-              <span className="font-medium text-slate-300">{totalHours.toFixed(1)}h</span>
-              {missingHours && <span className="ml-1 text-amber-500/70">*</span>}
+            <p className="text-xs text-muted mb-0.5">
+              <span className="font-medium text-ink">{totalHours.toFixed(1)}h</span>
+              {missingHours && <span className="ml-1 text-warn">*</span>}
             </p>
           )}
-          <p className="text-base font-bold text-teal-400">${totalPay.toFixed(2)}</p>
+          <p className="text-base font-bold text-accent">${totalPay.toFixed(2)}</p>
         </div>
-        {open ? <ChevronUp size={14} className="shrink-0 text-slate-500" /> : <ChevronDown size={14} className="shrink-0 text-slate-500" />}
+        {open ? <ChevronUp size={14} className="shrink-0 text-muted" /> : <ChevronDown size={14} className="shrink-0 text-muted" />}
       </button>
 
       {/* Job breakdown */}
       {open && (
-        <div className="border-t border-white/5">
+        <div className="border-t border-line">
           {rows.map((row, i) => {
             const bk  = row.bookings
             const pay = calcPay(row)
             return (
-              <div key={i} className="flex items-center gap-3 px-5 py-3 border-b border-white/[0.04] last:border-0">
+              <div key={i} className="flex items-center gap-3 px-5 py-3 border-b border-line last:border-0">
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-slate-300">{bk.clients?.name ?? '—'}</p>
-                  <p className="text-[11px] text-slate-600">{fmtDate(bk.date)}</p>
+                  <p className="text-xs font-medium text-ink">{bk.clients?.name ?? '—'}</p>
+                  <p className="text-xs text-muted">{fmtDate(bk.date)}</p>
                 </div>
                 {emp.pay_type === 'hourly' ? (
-                  <span className="text-xs text-slate-500 shrink-0">
+                  <span className="text-xs text-muted shrink-0">
                     {row.hours_worked != null
-                      ? <span className="text-slate-400">{row.hours_worked}h</span>
-                      : <span className="text-amber-500/60">no hours</span>}
+                      ? <span className="text-ink-2">{row.hours_worked}h</span>
+                      : <span className="text-warn">no hours</span>}
                   </span>
                 ) : (
-                  <span className="text-xs text-slate-500 shrink-0">${(bk.price ?? 0).toFixed(0)}</span>
+                  <span className="text-xs text-muted shrink-0">${(bk.price ?? 0).toFixed(0)}</span>
                 )}
-                <span className="text-xs font-semibold text-slate-300 w-14 text-right shrink-0">${pay.toFixed(2)}</span>
+                <span className="text-xs font-semibold text-ink w-14 text-right shrink-0">${pay.toFixed(2)}</span>
               </div>
             )
           })}
           {missingHours && (
-            <p className="px-5 py-2 text-[11px] text-amber-500/60">
+            <p className="px-5 py-2 text-xs text-warn">
               * Some jobs have no hours logged — those contribute $0 to hourly pay.
             </p>
           )}
@@ -169,58 +169,58 @@ function EmployeeCard({ employee, onEdit, onDelete, onToggleActive }) {
   return (
     <div
       onClick={() => onEdit(employee)}
-      className="group relative flex cursor-pointer flex-col rounded-2xl border border-white/10 bg-dark-surface p-5 transition-all hover:border-white/20 hover:bg-dark-hover hover:shadow-xl hover:shadow-black/20"
+      className="group relative flex cursor-pointer flex-col rounded-card border border-line bg-surface p-5 transition-all hover:border-ink/20 hover:bg-canvas hover:shadow-xl"
     >
       {/* Delete button */}
       <button
         onClick={e => { e.stopPropagation(); onDelete(employee.id) }}
         title="Delete employee"
-        className="invisible group-hover:visible absolute top-3 right-3 rounded-lg p-1.5 text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+        className="invisible group-hover:visible absolute top-3 right-3 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-bad transition-colors"
       >
         <Trash2 size={14} />
       </button>
 
       {/* Header row */}
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 text-sm font-bold text-white shadow-lg shadow-teal-500/20">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-white">
           {initials(employee.name)}
         </div>
         <div className="flex-1 min-w-0 pr-6">
-          <p className="font-semibold text-white truncate group-hover:text-teal-300 transition-colors">
+          <p className="font-semibold text-ink truncate group-hover:text-accent transition-colors">
             {employee.name}
           </p>
-          <p className="text-xs text-slate-500">{employee.role || 'No title set'}</p>
+          <p className="text-xs text-muted">{employee.role || 'No title set'}</p>
         </div>
       </div>
 
       {/* Contact */}
       <div className="mt-3.5 space-y-1.5">
         {employee.phone && (
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Phone size={11} className="shrink-0 text-slate-600" />
+          <div className="flex items-center gap-2 text-xs text-ink-2">
+            <Phone size={11} className="shrink-0 text-muted" />
             <span>{employee.phone}</span>
           </div>
         )}
         {employee.email && (
-          <div className="flex items-center gap-2 text-xs text-slate-400 truncate">
-            <Mail size={11} className="shrink-0 text-slate-600" />
+          <div className="flex items-center gap-2 text-xs text-ink-2 truncate">
+            <Mail size={11} className="shrink-0 text-muted" />
             <span className="truncate">{employee.email}</span>
           </div>
         )}
         {!employee.phone && !employee.email && (
-          <p className="text-xs text-slate-600 italic">No contact info</p>
+          <p className="text-xs text-muted italic">No contact info</p>
         )}
       </div>
 
       {/* Footer */}
-      <div className="mt-4 flex items-center justify-between border-t border-white/5 pt-3.5">
-        <span className="text-xs font-semibold text-slate-300">{payLabel}</span>
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5">
+        <span className="text-xs font-semibold text-ink">{payLabel}</span>
         <button
           onClick={e => { e.stopPropagation(); onToggleActive(employee) }}
-          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+          className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors ${
             employee.active
-              ? 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
-              : 'bg-white/5 text-slate-500 hover:bg-white/10'
+              ? 'bg-green-50 text-ok hover:bg-green-100'
+              : 'bg-canvas text-muted hover:bg-ink/5'
           }`}
         >
           {employee.active ? 'Active' : 'Inactive'}
@@ -233,21 +233,21 @@ function EmployeeCard({ employee, onEdit, onDelete, onToggleActive }) {
 // ─── Skeleton ──────────────────────────────────────────────────────────────────
 function SkeletonCard() {
   return (
-    <div className="rounded-2xl border border-white/10 bg-dark-surface p-5 animate-pulse">
+    <div className="rounded-card border border-line bg-surface p-5 animate-pulse">
       <div className="flex items-start gap-3">
-        <div className="h-10 w-10 rounded-full bg-white/5" />
+        <div className="h-10 w-10 rounded-full bg-canvas" />
         <div className="flex-1 space-y-2">
-          <div className="h-3.5 w-28 rounded-full bg-white/5" />
-          <div className="h-3 w-16 rounded-full bg-white/5" />
+          <div className="h-3.5 w-28 rounded-full bg-canvas" />
+          <div className="h-3 w-16 rounded-full bg-canvas" />
         </div>
       </div>
       <div className="mt-4 space-y-2">
-        <div className="h-3 w-32 rounded-full bg-white/5" />
-        <div className="h-3 w-24 rounded-full bg-white/5" />
+        <div className="h-3 w-32 rounded-full bg-canvas" />
+        <div className="h-3 w-24 rounded-full bg-canvas" />
       </div>
-      <div className="mt-4 border-t border-white/5 pt-3.5 flex justify-between">
-        <div className="h-3 w-16 rounded-full bg-white/5" />
-        <div className="h-4 w-12 rounded-full bg-white/5" />
+      <div className="mt-4 border-t border-line pt-3.5 flex justify-between">
+        <div className="h-3 w-16 rounded-full bg-canvas" />
+        <div className="h-4 w-12 rounded-full bg-canvas" />
       </div>
     </div>
   )
@@ -350,19 +350,19 @@ export default function Employees() {
     <>
       <div className="space-y-5">
         {fetchError && (
-          <div className="flex items-center justify-between rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-4">
+          <div className="flex items-center justify-between rounded-card border border-red-200 bg-red-50 px-5 py-4">
             <div className="flex items-center gap-3">
-              <AlertTriangle size={15} className="shrink-0 text-red-400" />
-              <p className="text-sm text-red-400">Failed to load employees.</p>
+              <AlertTriangle size={15} className="shrink-0 text-bad" />
+              <p className="text-sm text-bad">Failed to load employees.</p>
             </div>
-            <button onClick={refetch} className="flex items-center gap-1.5 rounded-lg border border-red-500/20 px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/10 transition-colors">
+            <button onClick={refetch} className="flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs text-bad hover:bg-red-50 transition-colors">
               <RefreshCw size={12} />Retry
             </button>
           </div>
         )}
 
         {/* Tab bar */}
-        <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1 w-fit">
+        <div className="flex items-center gap-1 rounded-xl border border-line bg-canvas p-1 w-fit">
           {[
             { id: 'team', label: 'Team',        icon: UserCheck  },
             { id: 'pay',  label: 'Pay Summary', icon: DollarSign },
@@ -372,8 +372,8 @@ export default function Employees() {
               onClick={() => setActiveTab(id)}
               className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all ${
                 activeTab === id
-                  ? 'bg-white/10 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-300'
+                  ? 'bg-ink/5 text-ink shadow-sm'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <Icon size={14} />
@@ -387,50 +387,50 @@ export default function Employees() {
           <div className="space-y-5">
             {/* Period selector */}
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                <Calendar size={13} className="text-slate-500" />
+              <div className="flex items-center gap-2 rounded-xl border border-line bg-canvas px-3 py-2">
+                <Calendar size={13} className="text-muted" />
                 <select
                   value={period}
                   onChange={e => setPeriod(e.target.value)}
-                  className="bg-transparent text-sm text-white outline-none"
+                  className="bg-transparent text-sm text-ink outline-none"
                 >
-                  <option value="this_week"   className="bg-[#0f1117]">This Week</option>
-                  <option value="last_week"   className="bg-[#0f1117]">Last Week</option>
-                  <option value="this_month"  className="bg-[#0f1117]">This Month</option>
-                  <option value="last_month"  className="bg-[#0f1117]">Last Month</option>
-                  <option value="last_30"     className="bg-[#0f1117]">Last 30 Days</option>
-                  <option value="custom"      className="bg-[#0f1117]">Custom Range</option>
+                  <option value="this_week"   className="bg-surface">This Week</option>
+                  <option value="last_week"   className="bg-surface">Last Week</option>
+                  <option value="this_month"  className="bg-surface">This Month</option>
+                  <option value="last_month"  className="bg-surface">Last Month</option>
+                  <option value="last_30"     className="bg-surface">Last 30 Days</option>
+                  <option value="custom"      className="bg-surface">Custom Range</option>
                 </select>
               </div>
               {period === 'custom' && (
                 <>
                   <input type="date" value={customStart} onChange={e => setCustomStart(e.target.value)}
-                    className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none [color-scheme:dark] focus:border-blue-500/60" />
-                  <span className="text-slate-600">→</span>
+                    className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent" />
+                  <span className="text-muted">→</span>
                   <input type="date" value={customEnd} onChange={e => setCustomEnd(e.target.value)}
                     min={customStart}
-                    className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none [color-scheme:dark] focus:border-blue-500/60" />
+                    className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent" />
                 </>
               )}
               {period !== 'custom' && (
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-muted">
                   {(() => { const [s, e] = getPeriodRange(period, '', ''); return `${fmtDate(s)} – ${fmtDate(e)}` })()}
                 </span>
               )}
             </div>
 
             {payError && (
-              <div className="rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-4 space-y-2">
+              <div className="rounded-card border border-red-200 bg-red-50 px-5 py-4 space-y-2">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <AlertTriangle size={15} className="shrink-0 text-red-400" />
-                    <p className="text-sm text-red-400">Failed to load pay data.</p>
+                    <AlertTriangle size={15} className="shrink-0 text-bad" />
+                    <p className="text-sm text-bad">Failed to load pay data.</p>
                   </div>
-                  <button onClick={payRefetch} className="flex items-center gap-1.5 rounded-lg border border-red-500/20 px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/10 transition-colors">
+                  <button onClick={payRefetch} className="flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs text-bad hover:bg-red-50 transition-colors">
                     <RefreshCw size={12} />Retry
                   </button>
                 </div>
-                <p className="text-xs text-red-400/70 pl-6">
+                <p className="text-xs text-bad pl-6">
                   If you haven't yet, run <code className="font-mono">patch_phase2_hours.sql</code> in Supabase SQL Editor to add the hours_worked column.
                 </p>
               </div>
@@ -439,30 +439,30 @@ export default function Employees() {
             {payLoading && (
               <div className="space-y-3">
                 {[1, 2].map(i => (
-                  <div key={i} className="h-16 animate-pulse rounded-2xl border border-white/10 bg-dark-surface" />
+                  <div key={i} className="h-16 animate-pulse rounded-card border border-line bg-surface" />
                 ))}
               </div>
             )}
 
             {!payLoading && !payError && paySummary.grouped.length === 0 && (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-dark-surface py-16 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-white/5">
-                  <DollarSign size={20} className="text-slate-500" />
+              <div className="flex flex-col items-center justify-center rounded-card border border-line bg-surface py-16 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-canvas">
+                  <DollarSign size={20} className="text-muted" />
                 </div>
-                <p className="mt-4 text-sm font-medium text-slate-300">No pay data for this period.</p>
-                <p className="mt-1 text-xs text-slate-500">Assign employees to bookings and log their hours to see pay here.</p>
+                <p className="mt-4 text-sm font-medium text-ink">No pay data for this period.</p>
+                <p className="mt-1 text-xs text-muted">Assign employees to bookings and log their hours to see pay here.</p>
               </div>
             )}
 
             {!payLoading && paySummary.grouped.length > 0 && (
               <>
                 {/* Total pay banner */}
-                <div className="flex items-center justify-between rounded-2xl border border-teal-500/20 bg-teal-500/5 px-5 py-4">
-                  <div className="flex items-center gap-2 text-sm text-teal-300">
+                <div className="flex items-center justify-between rounded-card border border-accent/40 bg-accent-tint px-5 py-4">
+                  <div className="flex items-center gap-2 text-sm text-accent">
                     <DollarSign size={14} />
                     <span>Total pay owed — {paySummary.grouped.length} employee{paySummary.grouped.length !== 1 ? 's' : ''}</span>
                   </div>
-                  <span className="text-xl font-bold text-teal-400">${paySummary.totalPay.toFixed(2)}</span>
+                  <span className="text-xl font-bold text-accent">${paySummary.totalPay.toFixed(2)}</span>
                 </div>
 
                 {/* Per-employee cards */}
@@ -483,13 +483,13 @@ export default function Employees() {
         {/* Toolbar */}
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input
               type="text"
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Search employees…"
-              className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+              className="w-full rounded-lg border border-line bg-surface py-2 pl-9 pr-3 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
             />
           </div>
           {inactiveCount > 0 && (
@@ -497,8 +497,8 @@ export default function Employees() {
               onClick={() => setShowInactive(v => !v)}
               className={`shrink-0 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
                 showInactive
-                  ? 'border-teal-500/40 bg-teal-500/10 text-teal-300'
-                  : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10'
+                  ? 'border-accent bg-accent-tint text-accent'
+                  : 'border-line bg-canvas text-ink-2 hover:bg-ink/5'
               }`}
             >
               {showInactive ? 'Hiding inactive' : `Show inactive (${inactiveCount})`}
@@ -506,7 +506,7 @@ export default function Employees() {
           )}
           <button
             onClick={() => setFormOpen(true)}
-            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-all"
           >
             <Plus size={15} />
             <span className="hidden sm:inline">Add Employee</span>
@@ -516,8 +516,8 @@ export default function Employees() {
 
         {/* Summary row */}
         {!loading && employees.length > 0 && (
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <span className="font-medium text-teal-400">{activeCount}</span> active
+          <div className="flex items-center gap-2 text-xs text-muted">
+            <span className="font-medium text-accent">{activeCount}</span> active
             {inactiveCount > 0 && <><span>·</span><span>{inactiveCount} inactive</span></>}
           </div>
         )}
@@ -540,20 +540,20 @@ export default function Employees() {
             ))}
           </div>
         ) : !fetchError ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-dark-surface py-20 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-              <UserCheck size={24} className="text-slate-500" />
+          <div className="flex flex-col items-center justify-center rounded-card border border-line bg-surface py-20 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-card border border-line bg-canvas">
+              <UserCheck size={24} className="text-muted" />
             </div>
-            <p className="mt-4 text-sm font-medium text-slate-300">
+            <p className="mt-4 text-sm font-medium text-ink">
               {query ? 'No employees match your search.' : 'No employees yet.'}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-muted">
               {query ? 'Try a different name.' : 'Add your first team member to get started.'}
             </p>
             {!query && (
               <button
                 onClick={() => setFormOpen(true)}
-                className="mt-5 flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20"
+                className="mt-5 flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-all"
               >
                 <Plus size={14} />
                 Add your first employee

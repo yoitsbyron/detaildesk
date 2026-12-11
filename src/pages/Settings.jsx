@@ -451,13 +451,13 @@ export default function Settings() {
 
       {/* Account */}
       <Card icon={User} title="Account">
-        <div className="divide-y divide-white/5 px-6">
+        <div className="divide-y divide-line px-6">
           <FieldRow label="Email">
             <input
               type="email"
               value={user?.email ?? ''}
               disabled
-              className="w-64 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-slate-500 outline-none cursor-not-allowed"
+              className="w-64 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-muted outline-none cursor-not-allowed"
             />
           </FieldRow>
           <FieldRow label="Full Name">
@@ -467,7 +467,7 @@ export default function Settings() {
               onChange={e => set('full_name', e.target.value)}
               placeholder="Your name"
               disabled={loading}
-              className="w-64 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 disabled:opacity-40"
+              className="w-64 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 disabled:opacity-40"
             />
           </FieldRow>
           <FieldRow label="Business Name">
@@ -477,7 +477,7 @@ export default function Settings() {
               onChange={e => set('business_name', e.target.value)}
               placeholder="Your detailing business"
               disabled={loading}
-              className="w-64 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 disabled:opacity-40"
+              className="w-64 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 disabled:opacity-40"
             />
           </FieldRow>
           <FieldRow label="Phone">
@@ -487,35 +487,36 @@ export default function Settings() {
               onChange={e => set('phone', e.target.value)}
               placeholder="(555) 000-1234"
               disabled={loading}
-              className="w-64 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 disabled:opacity-40"
+              className="w-64 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 disabled:opacity-40"
             />
           </FieldRow>
         </div>
-        <div className="flex items-center gap-3 border-t border-white/5 px-6 py-3">
+        <div className="flex items-center gap-3 border-t border-line px-6 py-3">
           <button
             onClick={handleSave}
             disabled={saving || loading}
-            className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saved ? <><Check size={14} />Saved</> : saving ? 'Saving…' : 'Save Changes'}
           </button>
-          {saveErr && <p className="text-xs text-red-400">{saveErr}</p>}
+          {saveErr && <p className="text-xs text-bad">{saveErr}</p>}
         </div>
       </Card>
 
       {/* Notifications */}
       <Card icon={Bell} title="Notifications">
-        <div className="divide-y divide-white/5 px-6">
+        <div className="divide-y divide-line px-6">
           {[
             { key: 'new_booking',       label: 'New booking email' },
             { key: 'estimate_accepted', label: 'Estimate accepted email' },
             { key: 'payment_received',  label: 'Payment received email' },
           ].map(({ key, label }) => (
             <div key={key} className="flex items-center justify-between py-4">
-              <span className="text-sm text-slate-300">{label}</span>
+              <span className="text-sm text-ink">{label}</span>
               <button
                 onClick={() => setNotifs(n => ({ ...n, [key]: !n[key] }))}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${notifs[key] ? 'bg-blue-600' : 'bg-white/10'}`}
+                role="switch" aria-checked={!!notifs[key]} aria-label={label}
+                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${notifs[key] ? 'bg-accent' : 'bg-ink/20'}`}
               >
                 <span
                   className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${notifs[key] ? 'translate-x-4' : 'translate-x-0.5'}`}
@@ -528,15 +529,15 @@ export default function Settings() {
 
       {/* Integrations */}
       <Card icon={LinkIcon} title="Integrations">
-        <div className="divide-y divide-white/5">
+        <div className="divide-y divide-line">
 
           {/* Stripe — platform-managed, always connected */}
           <div className="flex items-center justify-between px-6 py-4">
             <div>
-              <p className="text-sm font-medium text-white">Stripe</p>
-              <p className="text-xs text-slate-500">Accept payments and send invoices</p>
+              <p className="text-sm font-medium text-ink">Stripe</p>
+              <p className="text-xs text-muted">Accept payments and send invoices</p>
             </div>
-            <div className="flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400">
+            <div className="flex items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-medium text-ok">
               <Check size={11} />
               Connected
             </div>
@@ -547,10 +548,10 @@ export default function Settings() {
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <Calendar size={13} className="shrink-0 text-slate-400" />
-                  <p className="text-sm font-medium text-white">Google Calendar</p>
+                  <Calendar size={13} className="shrink-0 text-ink-2" />
+                  <p className="text-sm font-medium text-ink">Google Calendar</p>
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted">
                   {gcalConnected
                     ? 'New bookings sync automatically to your Google Calendar'
                     : gcalExpired
@@ -562,14 +563,14 @@ export default function Settings() {
               <div className="shrink-0 flex items-center gap-2">
                 {gcalConnected ? (
                   <>
-                    <div className="flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400">
+                    <div className="flex items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-medium text-ok">
                       <Check size={11} />
                       Connected
                     </div>
                     <button
                       onClick={disconnectGCal}
                       title="Disconnect Google Calendar"
-                      className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-500 hover:border-red-500/20 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+                      className="rounded-lg border border-line bg-canvas p-1.5 text-muted hover:border-red-200 hover:bg-red-50 hover:text-bad transition-colors"
                     >
                       <XIcon size={13} />
                     </button>
@@ -578,7 +579,7 @@ export default function Settings() {
                   <button
                     onClick={connectGCal}
                     disabled={gcalConnecting}
-                    className="flex items-center gap-1.5 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-400 hover:bg-amber-500/15 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-warn hover:bg-amber-100 transition-colors disabled:opacity-50"
                   >
                     <RefreshCw size={11} className={gcalConnecting ? 'animate-spin' : ''} />
                     {gcalConnecting ? 'Connecting…' : 'Reconnect'}
@@ -587,7 +588,7 @@ export default function Settings() {
                   <button
                     onClick={connectGCal}
                     disabled={gcalConnecting}
-                    className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink-2 hover:bg-ink/5 hover:text-ink transition-colors disabled:opacity-50"
                   >
                     {gcalConnecting ? 'Connecting…' : <><span>Connect</span><ChevronRight size={12} /></>}
                   </button>
@@ -596,7 +597,7 @@ export default function Settings() {
             </div>
 
             {gcalError && (
-              <p className="text-xs text-red-400">{gcalError}</p>
+              <p className="text-xs text-bad">{gcalError}</p>
             )}
           </div>
 
@@ -606,13 +607,13 @@ export default function Settings() {
       {/* Schedule & Availability */}
       <Card icon={CalendarDays} title="Schedule & Availability">
         <div className="px-6 py-4 space-y-5">
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <p className="text-xs text-muted leading-relaxed">
             Control when clients can book you. These settings power the smart calendar on your public booking page.
           </p>
 
           {/* Working days & per-day hours */}
           <div>
-            <label className="mb-2 block text-xs font-medium text-slate-400">Working Days & Hours</label>
+            <label className="mb-2 block text-xs font-medium text-ink-2">Working Days & Hours</label>
 
             {/* Day toggles */}
             <div className="flex gap-1.5 flex-wrap mb-4">
@@ -634,8 +635,8 @@ export default function Settings() {
                     }
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                       active
-                        ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/20'
-                        : 'border border-white/10 bg-white/5 text-slate-500 hover:border-white/20 hover:text-slate-300'
+                        ? 'bg-accent text-white '
+                        : 'border border-line bg-canvas text-muted hover:border-ink/20 hover:text-ink'
                     }`}
                   >
                     {label}
@@ -646,15 +647,16 @@ export default function Settings() {
 
             {/* Per-day time rows — only active days, in canonical order */}
             {DAY_OPTIONS.every(d => !schedule.working_hours[d.key]) ? (
-              <p className="text-xs text-slate-600 italic">No working days selected.</p>
+              <p className="text-xs text-muted italic">No working days selected.</p>
             ) : (
               <div className="space-y-2">
                 {DAY_OPTIONS.filter(d => schedule.working_hours[d.key]).map(({ key, label }) => (
                   <div key={key} className="flex items-center gap-2.5">
-                    <span className="w-8 shrink-0 text-xs font-semibold text-slate-400">{label}</span>
+                    <span className="w-8 shrink-0 text-xs font-semibold text-ink-2">{label}</span>
                     <input
                       type="time"
                       value={schedule.working_hours[key].start}
+                      aria-label={`${label} start time`}
                       onChange={e =>
                         setSchedule(s => ({
                           ...s,
@@ -664,12 +666,13 @@ export default function Settings() {
                           },
                         }))
                       }
-                      className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]"
+                      className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                     />
-                    <span className="text-xs text-slate-600">–</span>
+                    <span className="text-xs text-muted">–</span>
                     <input
                       type="time"
                       value={schedule.working_hours[key].end}
+                      aria-label={`${label} end time`}
                       onChange={e =>
                         setSchedule(s => ({
                           ...s,
@@ -679,7 +682,7 @@ export default function Settings() {
                           },
                         }))
                       }
-                      className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]"
+                      className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                     />
                   </div>
                 ))}
@@ -690,11 +693,12 @@ export default function Settings() {
           {/* Buffer + window row */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="mb-2 block text-xs font-medium text-slate-400">Buffer Between Jobs</label>
+              <label htmlFor="buffer-minutes" className="mb-2 block text-xs font-medium text-ink-2">Buffer Between Jobs</label>
               <select
+                id="buffer-minutes"
                 value={schedule.buffer_minutes}
                 onChange={e => setSchedule(s => ({ ...s, buffer_minutes: parseInt(e.target.value, 10) }))}
-                className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
               >
                 <option value={0}>No buffer</option>
                 <option value={30}>30 minutes</option>
@@ -704,11 +708,12 @@ export default function Settings() {
               </select>
             </div>
             <div>
-              <label className="mb-2 block text-xs font-medium text-slate-400">Booking Window</label>
+              <label htmlFor="booking-window" className="mb-2 block text-xs font-medium text-ink-2">Booking Window</label>
               <select
+                id="booking-window"
                 value={schedule.booking_window_days}
                 onChange={e => setSchedule(s => ({ ...s, booking_window_days: parseInt(e.target.value, 10) }))}
-                className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
               >
                 <option value={7}>7 days out</option>
                 <option value={14}>14 days out</option>
@@ -724,11 +729,11 @@ export default function Settings() {
             <button
               onClick={handleScheduleSave}
               disabled={savingSchedule || loading}
-              className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {scheduleSaved ? <><Check size={14} />Saved</> : savingSchedule ? 'Saving…' : 'Save Schedule'}
             </button>
-            {scheduleErr && <p className="text-xs text-red-400">{scheduleErr}</p>}
+            {scheduleErr && <p className="text-xs text-bad">{scheduleErr}</p>}
           </div>
         </div>
       </Card>
@@ -736,7 +741,7 @@ export default function Settings() {
       {/* Time Off / Availability Overrides */}
       <Card icon={CalendarOff} title="Time Off / Availability Overrides">
         <div className="px-6 py-4 space-y-5">
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <p className="text-xs text-muted leading-relaxed">
             Block out specific dates where no bookings can be made — vacations, holidays, or one-off closures. Blocked dates are hidden from both your internal booking form and your public booking page.
           </p>
 
@@ -744,22 +749,24 @@ export default function Settings() {
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-400">Start Date</label>
+                <label className="mb-1.5 block text-xs font-medium text-ink-2">Start Date</label>
                 <input
                   type="date"
+                  aria-label="Time off start date"
                   value={newOverride.date_start}
                   onChange={e => setNewOverride(o => ({ ...o, date_start: e.target.value, date_end: o.date_end || e.target.value }))}
-                  className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-400">End Date <span className="text-slate-600">(same for single day)</span></label>
+                <label className="mb-1.5 block text-xs font-medium text-ink-2">End Date <span className="text-muted">(same for single day)</span></label>
                 <input
                   type="date"
+                  aria-label="Time off end date"
                   value={newOverride.date_end}
                   min={newOverride.date_start}
                   onChange={e => setNewOverride(o => ({ ...o, date_end: e.target.value }))}
-                  className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                 />
               </div>
             </div>
@@ -769,37 +776,37 @@ export default function Settings() {
                 placeholder="Label (optional — e.g. Vacation, Holiday)"
                 value={newOverride.label}
                 onChange={e => setNewOverride(o => ({ ...o, label: e.target.value }))}
-                className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-600 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                className="flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
               />
               <button
                 onClick={addOverride}
                 disabled={savingOverride || !newOverride.date_start}
-                className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Plus size={13} />
                 {savingOverride ? 'Adding…' : 'Block'}
               </button>
             </div>
-            {overrideErr && <p className="text-xs text-red-400">{overrideErr}</p>}
+            {overrideErr && <p className="text-xs text-bad">{overrideErr}</p>}
           </div>
 
           {/* Existing overrides list */}
           {overrides.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Blocked Dates</p>
+              <p className="text-xs font-medium text-muted uppercase tracking-wider">Blocked Dates</p>
               {overrides.map(o => {
                 const start = new Date(o.date_start + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
                 const end   = new Date(o.date_end   + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
                 const range = o.date_start === o.date_end ? start : `${start} – ${end}`
                 return (
-                  <div key={o.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+                  <div key={o.id} className="flex items-center justify-between rounded-xl border border-line bg-canvas px-4 py-3">
                     <div>
-                      <p className="text-sm text-white">{range}</p>
-                      {o.label && <p className="mt-0.5 text-xs text-slate-500">{o.label}</p>}
+                      <p className="text-sm text-ink">{range}</p>
+                      {o.label && <p className="mt-0.5 text-xs text-muted">{o.label}</p>}
                     </div>
                     <button
                       onClick={() => deleteOverride(o.id)}
-                      className="ml-3 shrink-0 rounded-lg p-1.5 text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+                      className="ml-3 shrink-0 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-bad transition-colors"
                       title="Remove"
                     >
                       <Trash2 size={13} />
@@ -811,7 +818,7 @@ export default function Settings() {
           )}
 
           {overrides.length === 0 && (
-            <p className="text-xs text-slate-600 italic">No blocked dates yet.</p>
+            <p className="text-xs text-muted italic">No blocked dates yet.</p>
           )}
         </div>
       </Card>
@@ -819,44 +826,44 @@ export default function Settings() {
       {/* Booking Link */}
       <Card icon={Globe} title="My Booking Link">
         <div className="px-6 py-4 space-y-4">
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <p className="text-xs text-muted leading-relaxed">
             Share this link with customers so they can request bookings directly — no login needed.
           </p>
 
           {/* Slug input row */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">Your URL slug</label>
+            <label className="mb-1.5 block text-xs font-medium text-ink-2">Your URL slug</label>
             <div className="flex items-center gap-2">
-              <div className="flex flex-1 items-center rounded-lg border border-white/10 bg-white/5 overflow-hidden focus-within:border-blue-500/60 focus-within:ring-1 focus-within:ring-blue-500/30">
-                <span className="shrink-0 pl-3 text-xs text-slate-500 whitespace-nowrap">detaildesk.io/book/</span>
+              <div className="flex flex-1 items-center rounded-lg border border-line bg-canvas overflow-hidden focus-within:border-accent focus-within:ring-1 focus-within:ring-accent/30">
+                <span className="shrink-0 pl-3 text-xs text-muted whitespace-nowrap">detaildesk.io/book/</span>
                 <input
                   type="text"
                   value={slug}
                   onChange={e => { setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')); setSlugErr(null) }}
                   placeholder="your-name"
-                  className="flex-1 min-w-0 bg-transparent py-2 pr-3 text-sm text-white placeholder-slate-600 outline-none"
+                  className="flex-1 min-w-0 bg-transparent py-2 pr-3 text-sm text-ink placeholder-muted outline-none"
                 />
               </div>
               <button
                 onClick={handleSlugSave}
                 disabled={savingSlug || !slug.trim()}
-                className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-white hover:bg-accent-hover transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {slugSaved ? <><CheckCheck size={13} />Saved</> : savingSlug ? 'Saving…' : 'Save'}
               </button>
             </div>
-            {slugErr && <p className="mt-1.5 text-xs text-red-400">{slugErr}</p>}
+            {slugErr && <p className="mt-1.5 text-xs text-bad">{slugErr}</p>}
           </div>
 
           {/* Live link + copy */}
           {slug && (
-            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5">
-              <span className="truncate text-xs text-slate-400 font-mono">{publicUrl}</span>
+            <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-3.5 py-2.5">
+              <span className="truncate text-xs text-ink-2 font-mono">{publicUrl}</span>
               <button
                 onClick={copyLink}
-                className="ml-3 shrink-0 flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                className="ml-3 shrink-0 flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:bg-ink/5 hover:text-ink transition-colors"
               >
-                {copied ? <><CheckCheck size={12} className="text-emerald-400" />Copied!</> : <><Copy size={12} />Copy</>}
+                {copied ? <><CheckCheck size={12} className="text-ok" />Copied!</> : <><Copy size={12} />Copy</>}
               </button>
             </div>
           )}
@@ -871,7 +878,7 @@ export default function Settings() {
       {/* Services & Pricing */}
       <Card icon={Tag} title="Services & Pricing">
         <div className="px-6 py-4 space-y-5">
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <p className="text-xs text-muted leading-relaxed">
             Customize which services you offer and their prices. These appear on your booking page and in the estimate builder.
           </p>
 
@@ -881,40 +888,41 @@ export default function Settings() {
             { label: 'Add-ons',  rows: addons,   isAddon: true  },
           ].map(({ label, rows }) => (
             <div key={label}>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>
               <div className="space-y-1.5">
                 {rows.map(svc => (
-                  <div key={svc.id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
+                  <div key={svc.id} className="flex items-center gap-3 rounded-xl border border-line bg-canvas px-3.5 py-2.5">
                     {/* Toggle */}
                     <button
                       onClick={() => toggleService(svc)}
+                      role="switch" aria-checked={!!svc.enabled} aria-label={`Offer ${svc.name}`}
                       disabled={toggling.has(svc.id)}
-                      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${svc.enabled ? 'bg-blue-600' : 'bg-white/10'}`}
+                      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${svc.enabled ? 'bg-accent' : 'bg-ink/20'}`}
                     >
                       <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${svc.enabled ? 'translate-x-4' : 'translate-x-0.5'}`} />
                     </button>
 
                     {/* Name */}
-                    <span className={`flex-1 min-w-0 text-sm truncate ${svc.enabled ? 'text-white' : 'text-slate-500'}`}>
+                    <span className={`flex-1 min-w-0 text-sm truncate ${svc.enabled ? 'text-ink' : 'text-muted'}`}>
                       {svc.name}
-                      {svc.is_default && <span className="ml-1.5 text-xs text-slate-600">default</span>}
+                      {svc.is_default && <span className="ml-1.5 text-xs text-muted">default</span>}
                     </span>
 
                     {/* Price */}
                     {editId === svc.id ? (
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs text-slate-500">$</span>
+                        <span className="text-xs text-muted">$</span>
                         <input
                           type="number"
                           value={editPrice}
                           onChange={e => setEditPrice(e.target.value)}
                           onKeyDown={e => { if (e.key === 'Enter') savePrice(svc); if (e.key === 'Escape') setEditId(null) }}
                           autoFocus
-                          className="w-16 rounded-lg border border-blue-500/50 bg-white/5 px-2 py-1 text-xs text-white outline-none"
+                          className="w-16 rounded-lg border border-accent bg-surface px-2 py-1 text-xs text-ink outline-none"
                         />
                         <button
                           onClick={() => savePrice(svc)}
-                          className="rounded-lg p-1 text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+                          className="rounded-lg p-1 text-ok hover:bg-green-50 transition-colors"
                         >
                           <Check size={13} />
                         </button>
@@ -922,11 +930,11 @@ export default function Settings() {
                     ) : (
                       <button
                         onClick={() => startEditPrice(svc)}
-                        className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+                        className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-ink hover:bg-ink/5 hover:text-ink transition-colors"
                         title="Click to edit price"
                       >
                         ${svc.price}
-                        <Pencil size={10} className="text-slate-600" />
+                        <Pencil size={10} className="text-muted" />
                       </button>
                     )}
 
@@ -934,7 +942,7 @@ export default function Settings() {
                     {!svc.is_default && (
                       <button
                         onClick={() => deleteService(svc)}
-                        className="rounded-lg p-1 text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+                        className="rounded-lg p-1 text-muted hover:bg-red-50 hover:text-bad transition-colors"
                         title="Delete service"
                       >
                         <Trash2 size={13} />
@@ -948,7 +956,7 @@ export default function Settings() {
 
           {/* Add custom service */}
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Add Custom Service</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Add Custom Service</p>
             <div className="space-y-2">
               <div className="flex gap-2">
                 <input
@@ -956,40 +964,40 @@ export default function Settings() {
                   value={newSvc.name}
                   onChange={e => setNewSvc(s => ({ ...s, name: e.target.value }))}
                   placeholder="Service name"
-                  className="flex-1 min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                  className="flex-1 min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                 />
                 <div className="relative flex items-center">
-                  <span className="pointer-events-none absolute left-3 text-xs text-slate-500">$</span>
+                  <span className="pointer-events-none absolute left-3 text-xs text-muted">$</span>
                   <input
                     type="number"
                     value={newSvc.price}
                     onChange={e => setNewSvc(s => ({ ...s, price: e.target.value }))}
                     placeholder="0"
                     min="0"
-                    className="w-20 rounded-lg border border-white/10 bg-white/5 pl-6 pr-3 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                    className="w-20 rounded-lg border border-line bg-surface pl-6 pr-3 py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                   />
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
+                <label className="flex items-center gap-2 text-xs text-ink-2 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={newSvc.is_addon}
                     onChange={e => setNewSvc(s => ({ ...s, is_addon: e.target.checked }))}
-                    className="accent-blue-500"
+                    className="accent-accent"
                   />
                   Add as an add-on
                 </label>
                 <button
                   onClick={addService}
                   disabled={addingSvc || !newSvc.name.trim() || !newSvc.price}
-                  className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Plus size={12} />
                   {addingSvc ? 'Adding…' : 'Add Service'}
                 </button>
               </div>
-              {svcErr && <p className="text-xs text-red-400">{svcErr}</p>}
+              {svcErr && <p className="text-xs text-bad">{svcErr}</p>}
             </div>
           </div>
         </div>
@@ -998,28 +1006,29 @@ export default function Settings() {
       {/* Instant Quote Pricing */}
       <Card icon={Calculator} title="Instant Quote Pricing">
         <div className="px-6 py-4 space-y-5">
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <p className="text-xs text-muted leading-relaxed">
             Customers pick their vehicle size and condition on your booking page and see a price right away.
             Set how much each one adds to your service prices.
           </p>
 
           {quoteUnavailable ? (
-            <p className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-3.5 py-2.5 text-xs text-amber-400">
+            <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-warn">
               Instant quotes aren't set up on this account yet.
             </p>
           ) : !quoteForm ? (
-            <p className="text-xs text-slate-500">Loading…</p>
+            <p className="text-xs text-muted">Loading…</p>
           ) : (
             <>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-300">Show instant quotes on my booking page</span>
+                <span className="text-sm text-ink">Show instant quotes on my booking page</span>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={quoteForm.enabled}
                   aria-label="Show instant quotes on my booking page"
                   onClick={() => { setQuoteErr(null); setQuoteForm(f => ({ ...f, enabled: !f.enabled })) }}
-                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${quoteForm.enabled ? 'bg-blue-600' : 'bg-white/10'}`}
+                  role="switch" aria-checked={!!quoteForm.enabled} aria-label="Show instant quotes on my booking page"
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${quoteForm.enabled ? 'bg-accent' : 'bg-ink/20'}`}
                 >
                   <span
                     className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${quoteForm.enabled ? 'translate-x-4' : 'translate-x-0.5'}`}
@@ -1028,12 +1037,12 @@ export default function Settings() {
               </div>
 
               <div className={quoteForm.enabled ? '' : 'opacity-40'}>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Vehicle size (added once per booking)</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Vehicle size (added once per booking)</p>
                 <div className="grid grid-cols-2 gap-2">
                   {SIZE_OPTIONS.map(o => (
-                    <label key={o.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
-                      <span className="text-sm text-slate-300">{o.label}</span>
-                      <span className="flex items-center gap-1 text-sm text-slate-500">
+                    <label key={o.id} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-3 py-2">
+                      <span className="text-sm text-ink">{o.label}</span>
+                      <span className="flex items-center gap-1 text-sm text-muted">
                         +$
                         <input
                           type="number"
@@ -1043,22 +1052,22 @@ export default function Settings() {
                           value={quoteForm.size_surcharges[o.id]}
                           onChange={e => setQuoteField('size_surcharges', o.id, e.target.value)}
                           disabled={!quoteForm.enabled}
-                          className="w-16 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-right text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                          className="w-16 rounded-md border border-line bg-surface px-2 py-1 text-right text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                         />
                       </span>
                     </label>
                   ))}
                 </div>
 
-                <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wider text-slate-500">Condition (percent added to services)</p>
+                <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wider text-muted">Condition (percent added to services)</p>
                 <div className="space-y-2">
                   {CONDITION_OPTIONS.map(o => (
-                    <label key={o.id} className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+                    <label key={o.id} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-canvas px-3 py-2">
                       <span>
-                        <span className="block text-sm text-slate-300">{o.label}</span>
-                        <span className="block text-xs text-slate-500">{o.hint}</span>
+                        <span className="block text-sm text-ink">{o.label}</span>
+                        <span className="block text-xs text-muted">{o.hint}</span>
                       </span>
-                      <span className="flex shrink-0 items-center gap-1 text-sm text-slate-500">
+                      <span className="flex shrink-0 items-center gap-1 text-sm text-muted">
                         +
                         <input
                           type="number"
@@ -1068,7 +1077,7 @@ export default function Settings() {
                           value={quoteForm.condition_pct[o.id]}
                           onChange={e => setQuoteField('condition_pct', o.id, e.target.value)}
                           disabled={!quoteForm.enabled}
-                          className="w-16 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-right text-sm text-white outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                          className="w-16 rounded-md border border-line bg-surface px-2 py-1 text-right text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                         />
                         %
                       </span>
@@ -1085,9 +1094,9 @@ export default function Settings() {
                   settings:    resolveQuoteSettings(quoteForm),
                 })
                 return (
-                  <p className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs text-slate-400">
+                  <p className="rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-xs text-ink-2">
                     Example: a $250 service on an SUV in heavy condition quotes at{' '}
-                    <span className="font-semibold text-white">{formatMoney(example.total)}</span>.
+                    <span className="font-semibold text-ink">{formatMoney(example.total)}</span>.
                   </p>
                 )
               })()}
@@ -1096,11 +1105,11 @@ export default function Settings() {
                 <button
                   onClick={handleQuoteSave}
                   disabled={savingQuote}
-                  className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-white hover:bg-accent-hover transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {quoteSaved ? <><CheckCheck size={13} />Saved</> : savingQuote ? 'Saving…' : 'Save Quote Pricing'}
                 </button>
-                {quoteErr && <p className="text-xs text-red-400">{quoteErr}</p>}
+                {quoteErr && <p className="text-xs text-bad">{quoteErr}</p>}
               </div>
             </>
           )}
@@ -1110,13 +1119,13 @@ export default function Settings() {
       {/* Google Reviews */}
       <Card icon={Star} title="Google Reviews">
         <div className="px-6 py-4 space-y-4">
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <p className="text-xs text-muted leading-relaxed">
             When you mark a booking as complete, DetailDesk will automatically email the client
             asking them to leave a Google review — but only if they have an email on file.
           </p>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">Google Review URL</label>
+            <label className="mb-1.5 block text-xs font-medium text-ink-2">Google Review URL</label>
             <div className="flex items-center gap-2">
               <input
                 type="url"
@@ -1124,23 +1133,23 @@ export default function Settings() {
                 onChange={e => { setReviewUrl(e.target.value); setReviewErr(null) }}
                 placeholder="https://g.page/r/xxx/review"
                 disabled={loading}
-                className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-600 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 disabled:opacity-40"
+                className="flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 disabled:opacity-40"
               />
               <button
                 onClick={handleReviewSave}
                 disabled={savingReview || loading}
-                className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-white hover:bg-accent-hover transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {reviewSaved ? <><CheckCheck size={13} />Saved</> : savingReview ? 'Saving…' : 'Save'}
               </button>
             </div>
-            {reviewErr && <p className="mt-1.5 text-xs text-red-400">{reviewErr}</p>}
+            {reviewErr && <p className="mt-1.5 text-xs text-bad">{reviewErr}</p>}
           </div>
 
           {reviewUrl && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3.5 py-2.5">
-              <Star size={13} className="shrink-0 text-emerald-400" />
-              <p className="text-xs text-emerald-400">
+            <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-3.5 py-2.5">
+              <Star size={13} className="shrink-0 text-ok" />
+              <p className="text-xs text-ok">
                 Review requests will be sent automatically when you mark a booking as complete.
               </p>
             </div>
@@ -1153,17 +1162,17 @@ export default function Settings() {
         <div className="px-6 py-4 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-white capitalize">
+              <p className="text-sm font-medium text-ink capitalize">
                 {plan === 'pro' ? 'Pro Plan' : 'Free Plan'}
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted">
                 {plan === 'pro' ? 'Unlimited clients, bookings, and estimates' : 'Limited to 5 clients, 10 bookings, and 5 estimates'}
               </p>
             </div>
             <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
               plan === 'pro'
-                ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400'
-                : 'border-amber-500/20 bg-amber-500/10 text-amber-400'
+                ? 'border-green-200 bg-green-50 text-ok'
+                : 'border-amber-200 bg-amber-50 text-warn'
             }`}>
               {plan === 'pro' ? 'Pro' : 'Free'}
             </span>
@@ -1171,7 +1180,7 @@ export default function Settings() {
           {plan !== 'pro' && (
             <Link
               to="/upgrade"
-              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20"
+              className="flex items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-all"
             >
               <Zap size={14} />
               Upgrade to Pro — $29/mo
@@ -1186,10 +1195,10 @@ export default function Settings() {
 
 function Card({ icon: Icon, title, children }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-dark-surface overflow-hidden">
-      <div className="flex items-center gap-2.5 border-b border-white/5 px-6 py-4">
-        <Icon size={15} className="text-slate-500" />
-        <h2 className="text-sm font-semibold text-white">{title}</h2>
+    <div className="rounded-card border border-line bg-surface overflow-hidden">
+      <div className="flex items-center gap-2.5 border-b border-line px-6 py-4">
+        <Icon size={15} className="text-muted" />
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
       </div>
       {children}
     </div>
@@ -1198,9 +1207,9 @@ function Card({ icon: Icon, title, children }) {
 
 function FieldRow({ label, children }) {
   return (
-    <div className="flex items-center justify-between py-4">
-      <label className="text-sm text-slate-400">{label}</label>
+    <label className="flex items-center justify-between gap-4 py-4">
+      <span className="text-sm text-ink-2">{label}</span>
       {children}
-    </div>
+    </label>
   )
 }

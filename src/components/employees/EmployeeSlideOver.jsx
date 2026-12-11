@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
 const inputCls =
-  'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30'
+  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30'
 
 const EMPTY_FORM = {
   name:     '',
@@ -58,18 +58,18 @@ export default function EmployeeSlideOver({ open, onClose, onSave, employee = nu
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative flex h-full w-full md:w-[440px] flex-col bg-dark-surface border-l border-white/10 shadow-2xl animate-slide-in-right">
+      <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative flex h-full w-full md:w-[440px] flex-col bg-surface border-l border-line shadow-2xl animate-slide-in-right">
 
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-white/10 px-6 py-5 shrink-0">
+        <div className="flex items-start justify-between border-b border-line px-6 py-5 shrink-0">
           <div>
-            <h2 className="text-base font-semibold text-white">{isEdit ? 'Edit Employee' : 'Add Employee'}</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h2 className="text-base font-semibold text-ink">{isEdit ? 'Edit Employee' : 'Add Employee'}</h2>
+            <p className="mt-0.5 text-xs text-muted">
               {isEdit ? 'Update employee details.' : 'Add a team member to your account.'}
             </p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-500 hover:bg-white/5 hover:text-slate-300 transition-colors">
+          <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -79,7 +79,7 @@ export default function EmployeeSlideOver({ open, onClose, onSave, employee = nu
 
           {/* Name */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">Name <span className="text-red-400">*</span></label>
+            <label className="mb-1.5 block text-xs font-medium text-ink-2">Name <span className="text-bad">*</span></label>
             <input
               type="text"
               value={form.name}
@@ -92,7 +92,7 @@ export default function EmployeeSlideOver({ open, onClose, onSave, employee = nu
 
           {/* Role */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">Role / Title <span className="text-slate-600">(optional)</span></label>
+            <label className="mb-1.5 block text-xs font-medium text-ink-2">Role / Title <span className="text-muted">(optional)</span></label>
             <input
               type="text"
               value={form.role}
@@ -105,18 +105,18 @@ export default function EmployeeSlideOver({ open, onClose, onSave, employee = nu
           {/* Contact */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-400">Phone</label>
+              <label className="mb-1.5 block text-xs font-medium text-ink-2">Phone</label>
               <input type="tel" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="(555) 000-0000" className={inputCls} />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-400">Email</label>
+              <label className="mb-1.5 block text-xs font-medium text-ink-2">Email</label>
               <input type="email" value={form.email} onChange={e => set('email', e.target.value)} placeholder="name@email.com" className={inputCls} />
             </div>
           </div>
 
           {/* Pay type */}
           <div>
-            <label className="mb-2 block text-xs font-medium text-slate-400">Pay Type</label>
+            <label className="mb-2 block text-xs font-medium text-ink-2">Pay Type</label>
             <div className="grid grid-cols-2 gap-2">
               {[
                 { value: 'hourly',  label: 'Hourly',   sub: 'paid per hour worked' },
@@ -128,12 +128,12 @@ export default function EmployeeSlideOver({ open, onClose, onSave, employee = nu
                   onClick={() => set('pay_type', value)}
                   className={`flex flex-col rounded-xl border px-4 py-3 text-left transition-all ${
                     form.pay_type === value
-                      ? 'border-blue-500/50 bg-blue-500/10 ring-1 ring-blue-500/30'
-                      : 'border-white/10 bg-white/5 hover:bg-white/10'
+                      ? 'border-accent bg-accent-tint ring-1 ring-accent/30'
+                      : 'border-line bg-canvas hover:bg-ink/5'
                   }`}
                 >
-                  <span className={`text-sm font-semibold ${form.pay_type === value ? 'text-white' : 'text-slate-400'}`}>{label}</span>
-                  <span className="mt-0.5 text-[11px] text-slate-600">{sub}</span>
+                  <span className={`text-sm font-semibold ${form.pay_type === value ? 'text-ink' : 'text-ink-2'}`}>{label}</span>
+                  <span className="mt-0.5 text-xs text-muted">{sub}</span>
                 </button>
               ))}
             </div>
@@ -141,14 +141,14 @@ export default function EmployeeSlideOver({ open, onClose, onSave, employee = nu
 
           {/* Pay rate */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">
+            <label className="mb-1.5 block text-xs font-medium text-ink-2">
               {form.pay_type === 'hourly' ? 'Hourly Rate' : 'Commission Rate'}
             </label>
             <div className="relative">
               {form.pay_type === 'hourly' ? (
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted">$</span>
               ) : (
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">%</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted">%</span>
               )}
               <input
                 type="number"
@@ -158,12 +158,12 @@ export default function EmployeeSlideOver({ open, onClose, onSave, employee = nu
                 value={form.pay_rate}
                 onChange={e => set('pay_rate', e.target.value)}
                 placeholder={form.pay_type === 'hourly' ? '20.00' : '20'}
-                className={`w-full rounded-lg border border-white/10 bg-white/5 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30 ${
+                className={`w-full rounded-lg border border-line bg-surface py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 ${
                   form.pay_type === 'hourly' ? 'pl-7 pr-3' : 'pl-3 pr-7'
                 }`}
               />
             </div>
-            <p className="mt-1.5 text-[11px] text-slate-600">
+            <p className="mt-1.5 text-xs text-muted">
               {form.pay_type === 'hourly'
                 ? 'Amount paid per hour of work logged.'
                 : 'Percentage of the booking price paid to this employee.'}
@@ -171,16 +171,16 @@ export default function EmployeeSlideOver({ open, onClose, onSave, employee = nu
           </div>
 
           {/* Active status */}
-          <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3.5">
+          <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-4 py-3.5">
             <div>
-              <p className="text-sm font-medium text-white">Active</p>
-              <p className="text-xs text-slate-500">Inactive employees won't appear in booking assignment.</p>
+              <p className="text-sm font-medium text-ink">Active</p>
+              <p className="text-xs text-muted">Inactive employees won't appear in booking assignment.</p>
             </div>
             <button
               type="button"
               onClick={() => set('active', !form.active)}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                form.active ? 'bg-blue-500' : 'bg-white/10'
+                form.active ? 'bg-accent' : 'bg-ink/5'
               }`}
             >
               <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-lg transition duration-200 ease-in-out ${
@@ -191,18 +191,18 @@ export default function EmployeeSlideOver({ open, onClose, onSave, employee = nu
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 border-t border-white/10 px-6 pt-4 pb-5">
+        <div className="shrink-0 border-t border-line px-6 pt-4 pb-5">
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors"
+              className="flex-1 rounded-lg border border-line bg-canvas py-2.5 text-sm font-medium text-ink hover:bg-ink/5 transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={!canSave}
-              className="flex-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-all disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isEdit ? 'Save Changes' : 'Add Employee'}
             </button>

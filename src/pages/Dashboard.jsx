@@ -60,14 +60,14 @@ function formatTime(t) {
 }
 
 const JOB_STATUS_STYLE = {
-  confirmed: 'bg-emerald-400/10 text-emerald-400',
-  pending:   'bg-amber-400/10   text-amber-400',
-  completed: 'bg-slate-400/10   text-slate-400',
+  confirmed: 'bg-green-50 text-ok',
+  pending:   'bg-amber-50 text-warn',
+  completed: 'bg-canvas text-ink-2',
 }
 const JOB_STATUS_DOT = {
-  confirmed: 'bg-emerald-400',
-  pending:   'bg-amber-400',
-  completed: 'bg-slate-400',
+  confirmed: 'bg-ok',
+  pending:   'bg-warn',
+  completed: 'bg-ink/30',
 }
 
 // ─── Count-up hook ────────────────────────────────────────────────────────────
@@ -91,29 +91,19 @@ function useCountUp(target, active, duration = 750) {
 }
 
 // ─── Stat card ────────────────────────────────────────────────────────────────
-function StatCard({ label, rawValue, prefix = '', suffix = '', sub, icon: Icon, gradient, shadow, active, textColor = 'text-white' }) {
+function StatCard({ label, rawValue, prefix = '', suffix = '', sub, icon: Icon, active, textColor = 'text-ink', className = '' }) {
   const count = useCountUp(Math.abs(rawValue), active)
   const isNeg = rawValue < 0
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-dark-surface p-5 shadow-xl">
-      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${gradient} opacity-[0.04] rounded-2xl`} />
-      <div className="relative">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">{label}</p>
-            <p className={`mt-2 text-3xl font-bold tracking-tight ${textColor}`}>
-              {isNeg ? '-' : ''}{prefix}{count.toLocaleString()}{suffix}
-            </p>
-          </div>
-          <div className={`rounded-xl bg-gradient-to-br ${gradient} p-2.5 shadow-lg ${shadow}`}>
-            <Icon size={18} className="text-white" />
-          </div>
-        </div>
-        <p className="mt-3 flex items-center gap-1 text-xs text-slate-500">
-          <ArrowUpRight size={11} />
-          {sub}
-        </p>
-      </div>
+    <div className={`rounded-card border border-line bg-surface p-4 md:p-5 ${className}`}>
+      <p className="flex items-center gap-1.5 text-xs font-medium text-ink-2">
+        <Icon size={14} className="text-muted" aria-hidden="true" />
+        {label}
+      </p>
+      <p className={`tabular mt-2 text-2xl md:text-3xl font-bold tracking-tight ${textColor}`}>
+        {isNeg ? '-' : ''}{prefix}{count.toLocaleString('en-US', { minimumFractionDigits: count % 1 ? 2 : 0, maximumFractionDigits: 2 })}{suffix}
+      </p>
+      <p className="mt-1 text-xs text-muted">{sub}</p>
     </div>
   )
 }
@@ -121,15 +111,15 @@ function StatCard({ label, rawValue, prefix = '', suffix = '', sub, icon: Icon, 
 // ─── Skeletons ────────────────────────────────────────────────────────────────
 function SkeletonStatCard() {
   return (
-    <div className="rounded-2xl border border-white/10 bg-dark-surface p-5 animate-pulse">
+    <div className="rounded-card border border-line bg-surface p-5 animate-pulse">
       <div className="flex items-start justify-between">
         <div>
-          <div className="h-2.5 w-28 rounded-full bg-white/5" />
-          <div className="mt-3 h-8 w-16 rounded-lg bg-white/5" />
+          <div className="h-2.5 w-28 rounded-full bg-canvas" />
+          <div className="mt-3 h-8 w-16 rounded-lg bg-canvas" />
         </div>
-        <div className="h-10 w-10 rounded-xl bg-white/5" />
+        <div className="h-10 w-10 rounded-xl bg-canvas" />
       </div>
-      <div className="mt-4 h-2.5 w-20 rounded-full bg-white/5" />
+      <div className="mt-4 h-2.5 w-20 rounded-full bg-canvas" />
     </div>
   )
 }
@@ -138,16 +128,16 @@ function SkeletonRow() {
   return (
     <div className="flex items-center justify-between px-6 py-4 animate-pulse">
       <div className="flex items-center gap-4">
-        <div className="h-9 w-9 rounded-full bg-white/5" />
+        <div className="h-9 w-9 rounded-full bg-canvas" />
         <div className="space-y-2">
-          <div className="h-3 w-28 rounded-full bg-white/5" />
-          <div className="h-2.5 w-36 rounded-full bg-white/5" />
+          <div className="h-3 w-28 rounded-full bg-canvas" />
+          <div className="h-2.5 w-36 rounded-full bg-canvas" />
         </div>
       </div>
       <div className="flex items-center gap-6">
-        <div className="h-2.5 w-20 rounded-full bg-white/5" />
-        <div className="h-5 w-20 rounded-full bg-white/5" />
-        <div className="h-2.5 w-10 rounded-full bg-white/5" />
+        <div className="h-2.5 w-20 rounded-full bg-canvas" />
+        <div className="h-5 w-20 rounded-full bg-canvas" />
+        <div className="h-2.5 w-10 rounded-full bg-canvas" />
       </div>
     </div>
   )
@@ -186,19 +176,18 @@ export default function Dashboard() {
 
   const netProfit = counts.revenue - counts.expenses
   const statCards = [
-    { label: 'Total Earnings',      rawValue: counts.revenue,   prefix: '$', sub: 'revenue + tips',    icon: DollarSign,  gradient: 'from-emerald-500 to-green-600',   shadow: 'shadow-emerald-500/25'  },
-    { label: 'Upcoming Bookings',  rawValue: counts.bookings,  prefix: '',  sub: 'not yet completed', icon: CalendarDays, gradient: 'from-blue-500 to-blue-600',       shadow: 'shadow-blue-500/25'     },
-    { label: 'Open Estimates',     rawValue: counts.estimates, prefix: '',  sub: 'draft or sent',     icon: FileText,    gradient: 'from-amber-500 to-orange-500',    shadow: 'shadow-amber-500/25'    },
-    { label: 'Total Clients',      rawValue: counts.clients,   prefix: '',  sub: 'in your CRM',       icon: Users,       gradient: 'from-purple-500 to-violet-600',   shadow: 'shadow-purple-500/25'   },
+    { label: 'Total Earnings',      rawValue: counts.revenue,   prefix: '$', sub: 'revenue + tips',    icon: DollarSign },
+    { label: 'Upcoming Bookings',  rawValue: counts.bookings,  prefix: '',  sub: 'not yet completed', icon: CalendarDays },
+    { label: 'Open Estimates',     rawValue: counts.estimates, prefix: '',  sub: 'draft or sent',     icon: FileText },
+    { label: 'Total Clients',      rawValue: counts.clients,   prefix: '',  sub: 'in your CRM',       icon: Users },
     {
       label:     'Net Profit',
       rawValue:  netProfit,
       prefix:    '$',
       sub:       'revenue minus expenses',
       icon:      TrendingUp,
-      gradient:  netProfit >= 0 ? 'from-teal-500 to-cyan-600'   : 'from-red-500 to-rose-600',
-      shadow:    netProfit >= 0 ? 'shadow-teal-500/25'           : 'shadow-red-500/25',
-      textColor: netProfit >= 0 ? 'text-teal-300'                : 'text-red-400',
+      textColor: netProfit >= 0 ? 'text-ink' : 'text-bad',
+      className: 'col-span-2 xl:col-span-1',
     },
   ]
 
@@ -211,14 +200,14 @@ export default function Dashboard() {
 
       {/* Upgrade success */}
       {upgradedBanner && (
-        <div className="flex items-center justify-between rounded-2xl border border-emerald-500/20 bg-emerald-500/5 px-5 py-3.5">
+        <div className="flex items-center justify-between rounded-card border border-green-200 bg-green-50 px-5 py-3.5">
           <div className="flex items-center gap-3">
-            <Zap size={15} className="text-emerald-400" />
-            <p className="text-sm font-medium text-emerald-300">
+            <Zap size={15} className="text-ok" />
+            <p className="text-sm font-medium text-ok">
               You're now on <span className="font-bold">Pro</span> — enjoy unlimited access!
             </p>
           </div>
-          <button onClick={() => setUpgradedBanner(false)} className="text-emerald-500/60 hover:text-emerald-400 transition-colors">
+          <button onClick={() => setUpgradedBanner(false)} className="text-ok hover:text-ok transition-colors">
             <X size={15} />
           </button>
         </div>
@@ -226,16 +215,16 @@ export default function Dashboard() {
 
       {/* Low stock warning */}
       {!loading && lowStockCount > 0 && (
-        <div className="flex items-center justify-between rounded-2xl border border-orange-500/20 bg-orange-500/5 px-5 py-3.5">
+        <div className="flex items-center justify-between rounded-card border border-amber-200 bg-amber-50 px-5 py-3.5">
           <div className="flex items-center gap-3">
-            <AlertTriangle size={15} className="shrink-0 text-orange-400" />
-            <p className="text-sm text-orange-300">
+            <AlertTriangle size={15} className="shrink-0 text-warn" />
+            <p className="text-sm text-warn">
               <span className="font-semibold">{lowStockCount} supply item{lowStockCount > 1 ? 's are' : ' is'} running low.</span>
             </p>
           </div>
           <Link
             to="/inventory"
-            className="ml-4 shrink-0 text-xs font-medium text-orange-400 hover:text-orange-300 transition-colors"
+            className="ml-4 shrink-0 text-xs font-medium text-warn hover:text-warn transition-colors"
           >
             View inventory →
           </Link>
@@ -244,16 +233,16 @@ export default function Dashboard() {
 
       {/* Free plan banner */}
       {!loading && plan === 'free' && !upgradedBanner && (
-        <div className="flex items-center justify-between rounded-2xl border border-blue-500/20 bg-blue-500/5 px-5 py-3.5">
+        <div className="flex items-center justify-between rounded-card border border-accent/40 bg-accent-tint px-5 py-3.5">
           <div className="flex items-center gap-3">
-            <Zap size={15} className="text-blue-400" />
-            <p className="text-sm text-blue-300">
+            <Zap size={15} className="text-accent" />
+            <p className="text-sm text-accent">
               You're on the <span className="font-semibold">Free plan</span>. Upgrade for unlimited clients, bookings, and estimates.
             </p>
           </div>
           <Link
             to="/upgrade"
-            className="ml-4 shrink-0 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20"
+            className="ml-4 shrink-0 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover transition-all"
           >
             Upgrade — $29/mo
           </Link>
@@ -261,7 +250,7 @@ export default function Dashboard() {
       )}
 
       {/* Stat cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-5">
         {loading
           ? Array.from({ length: 5 }).map((_, i) => <SkeletonStatCard key={i} />)
           : statCards.map(card => <StatCard key={card.label} {...card} active={!loading} />)
@@ -269,52 +258,52 @@ export default function Dashboard() {
       </div>
 
       {/* Upcoming jobs */}
-      <div className="rounded-2xl border border-white/10 bg-dark-surface overflow-hidden">
-        <div className="flex items-center justify-between border-b border-white/5 px-6 py-4">
-          <h2 className="text-sm font-semibold text-white">Upcoming Jobs</h2>
-          <Link to="/bookings" className="flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors">
+      <div className="rounded-card border border-line bg-surface overflow-hidden">
+        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+          <h2 className="text-sm font-semibold text-ink">Upcoming Jobs</h2>
+          <Link to="/bookings" className="flex items-center gap-1 text-xs font-medium text-accent hover:text-accent transition-colors">
             View all
             <ArrowUpRight size={12} />
           </Link>
         </div>
-        <div className="divide-y divide-white/5">
+        <div className="divide-y divide-line">
           {loading ? (
             Array.from({ length: 4 }).map((_, i) => <SkeletonRow key={i} />)
           ) : jobs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-14 text-center">
-              <CalendarDays size={32} className="text-white/10" />
-              <p className="mt-3 text-sm text-slate-500">No upcoming jobs scheduled.</p>
-              <Link to="/bookings" className="mt-3 text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors">
+              <CalendarDays size={32} className="text-line" />
+              <p className="mt-3 text-sm text-muted">No upcoming jobs scheduled.</p>
+              <Link to="/bookings" className="mt-3 text-xs font-medium text-accent hover:text-accent transition-colors">
                 Schedule a booking →
               </Link>
             </div>
           ) : (
             jobs.map(job => {
-              const statusStyle = JOB_STATUS_STYLE[job.status] ?? 'bg-slate-400/10 text-slate-400'
-              const dotColor    = JOB_STATUS_DOT[job.status]  ?? 'bg-slate-400'
+              const statusStyle = JOB_STATUS_STYLE[job.status] ?? 'bg-canvas text-ink-2'
+              const dotColor    = JOB_STATUS_DOT[job.status]  ?? 'bg-ink/30'
               return (
-                <div key={job.id} className="flex items-center justify-between px-4 md:px-6 py-4 hover:bg-white/[0.02] transition-colors">
+                <div key={job.id} className="flex items-center justify-between px-4 md:px-6 py-4 hover:bg-canvas transition-colors">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500/20 to-indigo-500/20 border border-white/10 text-xs font-bold text-blue-300">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-xs font-bold text-accent">
                       {(job.client ?? '—').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-white truncate">{job.client}</p>
-                      <p className="text-xs text-slate-500 truncate">
+                      <p className="text-sm font-medium text-ink truncate">{job.client}</p>
+                      <p className="text-xs text-muted truncate">
                         {resolveServiceName(job.serviceId, services)}
                         <span className="md:hidden"> · {formatDate(job.date)}</span>
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 md:gap-6 shrink-0 ml-3">
-                    <p className="hidden md:block text-xs text-slate-500 whitespace-nowrap">
+                    <p className="hidden md:block text-xs text-muted whitespace-nowrap">
                       {formatDate(job.date)}, {formatTime(job.time)}
                     </p>
                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${statusStyle}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
-                      <span className="capitalize hidden sm:inline">{job.status}</span>
+                      <span className="capitalize">{job.status}</span>
                     </span>
-                    <p className="text-sm font-semibold text-white">${job.price}</p>
+                    <p className="text-sm font-semibold text-ink">${job.price}</p>
                   </div>
                 </div>
               )
@@ -328,14 +317,14 @@ export default function Dashboard() {
 
 function FetchError({ onRetry }) {
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-4">
+    <div className="flex items-center justify-between rounded-card border border-red-200 bg-red-50 px-5 py-4">
       <div className="flex items-center gap-3">
-        <AlertTriangle size={15} className="shrink-0 text-red-400" />
-        <p className="text-sm text-red-300">Something went wrong loading your data.</p>
+        <AlertTriangle size={15} className="shrink-0 text-bad" />
+        <p className="text-sm text-bad">Something went wrong loading your data.</p>
       </div>
       <button
         onClick={onRetry}
-        className="flex shrink-0 items-center gap-1.5 ml-4 text-xs font-medium text-red-400 hover:text-red-300 transition-colors"
+        className="flex shrink-0 items-center gap-1.5 ml-4 text-xs font-medium text-bad hover:text-bad transition-colors"
       >
         <RefreshCw size={12} />
         Try again

@@ -7,7 +7,7 @@ import { NotificationsProvider } from '../../contexts/NotificationsContext'
 export default function Layout() {
   return (
     <NotificationsProvider>
-      <div className="flex h-screen overflow-hidden bg-dark-base">
+      <div className="flex h-screen overflow-hidden bg-canvas">
         <Sidebar />
         <div className="flex flex-1 flex-col overflow-hidden">
           <Header />

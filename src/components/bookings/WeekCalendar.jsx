@@ -43,9 +43,9 @@ function formatHour(h) {
 }
 
 const BLOCK_COLORS = {
-  confirmed: 'border-blue-500    bg-blue-500/20  text-blue-200',
-  pending:   'border-amber-500   bg-amber-500/20 text-amber-200',
-  completed: 'border-slate-600   bg-white/5      text-slate-400',
+  confirmed: 'border-accent bg-accent-tint text-accent',
+  pending:   'border-amber-200 bg-amber-50 text-warn',
+  completed: 'border-ink/20 bg-canvas text-ink-2',
 }
 
 function BookingBlock({ booking }) {
@@ -86,17 +86,17 @@ export default function WeekCalendar({ bookings }) {
   }
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-dark-surface overflow-hidden">
+    <div className="rounded-card border border-line bg-surface overflow-hidden">
       {/* Nav */}
-      <div className="flex items-center justify-between gap-3 border-b border-white/5 px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
         <div className="flex items-center gap-1">
           <NavBtn onClick={() => shiftWeek(-1)}><ChevronLeft size={15} /></NavBtn>
           <NavBtn onClick={() => shiftWeek(1)}><ChevronRight size={15} /></NavBtn>
         </div>
-        <span className="text-sm font-semibold text-white">{formatWeekRange(weekStart)}</span>
+        <span className="text-sm font-semibold text-ink">{formatWeekRange(weekStart)}</span>
         <button
           onClick={() => setWeekStart(getWeekStart(new Date()))}
-          className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+          className="rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink-2 hover:bg-ink/5 hover:text-ink transition-colors"
         >
           Today
         </button>
@@ -105,13 +105,13 @@ export default function WeekCalendar({ bookings }) {
       {/* Grid */}
       <div className="flex overflow-x-auto">
         {/* Time gutter */}
-        <div className="w-12 shrink-0 border-r border-white/5">
-          <div className="h-14 border-b border-white/5" />
+        <div className="w-12 shrink-0 border-r border-line">
+          <div className="h-14 border-b border-line" />
           <div className="relative" style={{ height: TOTAL_H }}>
             {HOURS.map((h, i) => (
               <div
                 key={h}
-                className="absolute right-1.5 text-right text-[10px] leading-none text-slate-600"
+                className="absolute right-1.5 text-right text-xs leading-none text-muted"
                 style={{ top: i * HOUR_HEIGHT + 3 }}
               >
                 {formatHour(h)}
@@ -130,12 +130,12 @@ export default function WeekCalendar({ bookings }) {
             const dayNum  = day.getDate()
 
             return (
-              <div key={iso} className="flex-1 min-w-[90px] border-r border-white/5 last:border-r-0">
-                <div className="flex h-14 flex-col items-center justify-center gap-0.5 border-b border-white/5">
-                  <span className="text-[11px] font-medium uppercase tracking-wide text-slate-600">{dayName}</span>
+              <div key={iso} className="flex-1 min-w-[90px] border-r border-line last:border-r-0">
+                <div className="flex h-14 flex-col items-center justify-center gap-0.5 border-b border-line">
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted">{dayName}</span>
                   <span
                     className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold ${
-                      isToday ? 'bg-blue-600 text-white' : 'text-slate-400'
+                      isToday ? 'bg-accent text-white' : 'text-ink-2'
                     }`}
                   >
                     {dayNum}
@@ -143,12 +143,12 @@ export default function WeekCalendar({ bookings }) {
                 </div>
                 <div className="relative" style={{ height: TOTAL_H }}>
                   {HOURS.map((_, i) => (
-                    <div key={`h${i}`} className="absolute inset-x-0 border-t border-white/[0.04]" style={{ top: i * HOUR_HEIGHT }} />
+                    <div key={`h${i}`} className="absolute inset-x-0 border-t border-line" style={{ top: i * HOUR_HEIGHT }} />
                   ))}
                   {HOURS.map((_, i) => (
-                    <div key={`hh${i}`} className="absolute inset-x-0 border-t border-dashed border-white/[0.02]" style={{ top: i * HOUR_HEIGHT + HOUR_HEIGHT / 2 }} />
+                    <div key={`hh${i}`} className="absolute inset-x-0 border-t border-dashed border-line" style={{ top: i * HOUR_HEIGHT + HOUR_HEIGHT / 2 }} />
                   ))}
-                  {isToday && <div className="absolute inset-0 bg-blue-500/[0.03] pointer-events-none" />}
+                  {isToday && <div className="absolute inset-0 bg-accent-tint pointer-events-none" />}
                   {dayBks.map(bk => <BookingBlock key={bk.id} booking={bk} />)}
                 </div>
               </div>
@@ -164,7 +164,7 @@ function NavBtn({ children, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-500 hover:bg-white/10 hover:text-slate-300 transition-colors"
+      className="flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-canvas text-muted hover:bg-ink/5 hover:text-ink transition-colors"
     >
       {children}
     </button>

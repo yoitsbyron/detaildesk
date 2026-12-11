@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, MapPin, Play } from 'lucide-react'
+import { ArrowRight, Check, MapPin, Phone, Play } from 'lucide-react'
 import { Wordmark, Button, Card, Chip } from '../components/ui'
 import { calcQuote, resolveQuoteSettings, SIZE_OPTIONS, CONDITION_OPTIONS, formatMoney } from '../lib/quote'
 import { FREE_LIMITS } from '../lib/planLimits'
@@ -87,11 +87,14 @@ function BookingDemo() {
       <div className="overflow-hidden rounded-[2.25rem] border-[10px] border-ink bg-surface shadow-[0_24px_48px_-12px_rgba(17,24,39,0.25)]">
         <div className="border-b border-line px-5 pb-4 pt-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-sm font-bold text-white">PS</span>
-            <div className="min-w-0">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-white">PS</span>
+            <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-ink">Pine State Detailing</p>
-              <p className="truncate text-[13px] text-muted">Book online and see your price now.</p>
+              <p className="truncate text-[13px] text-muted">Augusta and Hallowell, ME</p>
             </div>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-ink-2" aria-hidden="true">
+              <Phone size={16} />
+            </span>
           </div>
         </div>
 

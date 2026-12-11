@@ -5,6 +5,8 @@ import { supabase } from '../lib/supabase'
 import AvailabilityCalendar from '../components/booking/AvailabilityCalendar'
 import { calcQuote, resolveQuoteSettings, QUOTES_OFF, SIZE_OPTIONS, CONDITION_OPTIONS, formatMoney } from '../lib/quote'
 import { Wordmark, Button, Card, Input } from '../components/ui'
+import { BrandHeader } from '../components/settings/BookingPageBranding'
+import { brandStyle } from '../lib/brand'
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function PublicBooking() {
@@ -34,7 +36,7 @@ export default function PublicBooking() {
     // The profiles table itself is readable by its owner only.
     supabase
       .from('public_profiles')
-      .select('id, business_name, full_name, working_days, working_hours, buffer_minutes, booking_window_days')
+      .select('id, business_name, full_name, phone, working_days, working_hours, buffer_minutes, booking_window_days')
       .eq('slug', slug)
       .maybeSingle()
       .then(async ({ data: profileData, error }) => {
@@ -49,7 +51,7 @@ export default function PublicBooking() {
         const todayStr  = today.toISOString().split('T')[0]
         const maxStr    = maxDate.toISOString().split('T')[0]
 
-        const [{ data: svcData }, { data: bkData }, { data: overrideData }, { data: quoteRow, error: quoteErr }] = await Promise.all([
+        const [{ data: svcData }, { data: bkData }, { data: overrideData }, { data: quoteRow, error: quoteErr }, { data: brandRow }] = await Promise.all([
           supabase
             .from('services')
             .select('id, name, price')
@@ -76,9 +78,15 @@ export default function PublicBooking() {
             .select('quote_settings')
             .eq('id', profileData.id)
             .maybeSingle(),
+          // Same idea for branding: without patch_branding.sql the page keeps the default look.
+          supabase
+            .from('public_profiles')
+            .select('brand_color, logo_url, service_area')
+            .eq('id', profileData.id)
+            .maybeSingle(),
         ])
 
-        setProfile(profileData)
+        setProfile({ ...profileData, ...brandRow })
         setServices(svcData ?? [])
         setExistingBookings(bkData ?? [])
         setBlockedRanges(overrideData ?? [])
@@ -165,20 +173,11 @@ export default function PublicBooking() {
   )
 
   const businessName = profile?.business_name || profile?.full_name || 'Book a service'
-  const initials = businessName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
   const showTotal = selected.length > 0 && (!quotesOn || quote.ok)
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-white">{initials}</span>
-          <div className="min-w-0">
-            <h1 className="truncate text-lg font-bold tracking-tight">{businessName}</h1>
-            <p className="text-sm text-ink-2">Book online and see your price now.</p>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-canvas text-ink" style={brandStyle(profile?.brand_color)}>
+      <BrandHeader name={businessName} logoUrl={profile?.logo_url} serviceArea={profile?.service_area} phone={profile?.phone} />
 
       <main className="mx-auto max-w-xl space-y-4 px-4 pb-36 pt-5">
         <FormSection title="Service" subtitle="Pick everything you want done">

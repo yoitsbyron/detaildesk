@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { Sparkles, X } from 'lucide-react'
+import { X } from 'lucide-react'
 
 const REASONS = {
   clients:           { title: "Client limit reached",    body: "Free plan includes up to 5 clients. Upgrade to Pro for unlimited clients." },
@@ -37,10 +37,6 @@ export default function UpgradeModal({ reason, onClose }) {
         >
           <X size={15} />
         </button>
-
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 shadow-lg shadow-blue-500/20">
-          <Sparkles size={20} className="text-white" />
-        </div>
 
         <h2 className="mt-4 text-base font-semibold text-white">{title}</h2>
         <p className="mt-1.5 text-sm text-slate-400 leading-relaxed">{body}</p>

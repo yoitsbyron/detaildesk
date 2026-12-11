@@ -1,527 +1,387 @@
-import { useEffect } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  Link2, Users, FileCheck2, FileDown, Camera, ClipboardList,
-  Star, Timer, Receipt, Package, Upload, Car,
-  Sparkles, Check, ArrowRight, ChevronDown,
-} from 'lucide-react'
+import { ArrowRight, Check, MapPin, Play } from 'lucide-react'
+import { Wordmark, Button, Card, Chip } from '../components/ui'
+import { calcQuote, resolveQuoteSettings, SIZE_OPTIONS, CONDITION_OPTIONS, formatMoney } from '../lib/quote'
+import { FREE_LIMITS } from '../lib/planLimits'
 
-// ── Data ──────────────────────────────────────────────────────────────────────
+// shortcut: founder photo slot is empty until Byron supplies one; drop the file in public/ and set the path.
+const FOUNDER_PHOTO = null
 
-const FEATURES = [
-  {
-    icon: Link2, color: 'blue',
-    title: 'Smart Online Booking',
-    desc: 'Share your booking link. Clients pick their service, date, and time based on your real availability — no back-and-forth.',
-  },
-  {
-    icon: Users, color: 'violet',
-    title: 'Client & Vehicle History',
-    desc: 'Every client, every vehicle, every job in one place. See full service history before you pull up to a driveway.',
-  },
-  {
-    icon: FileCheck2, color: 'emerald',
-    title: 'Shareable Estimates',
-    desc: 'Send estimate links clients can approve with one tap. Status updates automatically — no chasing down replies.',
-  },
-  {
-    icon: FileDown, color: 'teal',
-    title: 'PDF Invoices',
-    desc: 'Download or email professional invoices with your business name, itemized services, tips, and job duration.',
-  },
-  {
-    icon: Camera, color: 'amber',
-    title: 'Before & After Photos',
-    desc: 'Capture every transformation. Build a portfolio of your work and protect yourself from damage disputes.',
-  },
-  {
-    icon: ClipboardList, color: 'rose',
-    title: 'Condition Reports',
-    desc: 'Document pre-existing damage panel by panel before every detail. Choose vehicle type, mark panels, add notes.',
-  },
-  {
-    icon: Star, color: 'cyan',
-    title: 'Auto Review Requests',
-    desc: 'Prompt clients for reviews automatically after each job. More 5-star reviews with zero extra effort.',
-  },
-  {
-    icon: Timer, color: 'orange',
-    title: 'Job Timer & Tip Tracking',
-    desc: 'Start a live timer when the job begins, stop it when you\'re done. Log tips and see them reflected in your earnings.',
-  },
-  {
-    icon: Receipt, color: 'red',
-    title: 'Expense Tracking',
-    desc: 'Log supplies, fuel, and other costs. Net profit is calculated automatically against your monthly revenue.',
-  },
-  {
-    icon: Package, color: 'lime',
-    title: 'Inventory Management',
-    desc: 'Track your supplies by quantity and unit. Get low-stock alerts on your dashboard before you run out mid-job.',
-  },
-  {
-    icon: Upload, color: 'sky',
-    title: 'CSV Client Import',
-    desc: 'Already have a client list? Import it in seconds. Your existing data moves in cleanly — no re-entry needed.',
-  },
-  {
-    icon: Car, color: 'purple',
-    title: 'Multi-Vehicle Bookings',
-    desc: 'Book multiple vehicles under one appointment with individual pricing per vehicle. Perfect for fleet or household jobs.',
-  },
+// Example detailer for the live demo. Labeled "Example" on the page.
+const DEMO_SERVICES = [
+  { id: 'full', name: 'Full detail', note: 'Inside and out, about 4 hours', price: 190 },
+  { id: 'int', name: 'Interior detail', note: 'Vacuum, shampoo, wipe-down', price: 120 },
+  { id: 'ext', name: 'Wash and wax', note: 'Hand wash, clay, spray wax', price: 90 },
 ]
+const DEMO_SETTINGS = resolveQuoteSettings(null) // the app's real default surcharges
 
-const PRICING_ITEMS = [
-  'Unlimited bookings & clients',
-  'Smart online booking link',
-  'Client & vehicle history',
+const FREE_ITEMS = [
+  `Up to ${FREE_LIMITS.clients} clients, ${FREE_LIMITS.bookings} bookings and ${FREE_LIMITS.estimates} estimates`,
+  'Calendar and job scheduling',
+  'Job timer and tip tracking',
+  'PDF invoices',
+  'Expenses and inventory',
+  'Text reminders to customers before each job',
+]
+const PRO_ITEMS = [
+  'Unlimited clients, bookings and estimates',
+  'Your booking page with instant quotes',
+  'A text confirmation when a customer books',
+  'Estimates customers approve with one tap',
+  'Condition reports and job photos',
+  'Email invoices',
+]
+const EVERYTHING_ELSE = [
+  'Expenses and net profit',
+  'Inventory with low-stock alerts',
+  'Employees and time off',
   'CSV client import',
-  'Shareable estimate approval links',
-  'PDF invoices — download or email',
-  'Before & after photos',
-  'Panel-by-panel condition reports',
-  'Job timer & tip tracking',
-  'Expense tracking & net profit',
-  'Inventory & low stock alerts',
-  'Multi-vehicle bookings',
-  'Auto review requests',
-  'Email reminders',
+  'Google review requests after the job',
+  'Google Calendar sync',
+  'Several vehicles in one booking',
+  'Client and vehicle history',
 ]
 
-const MOCK_BOOKINGS = [
-  { initials: 'RM', name: 'Ryan M.',  service: 'Full Detail',      time: '9:00 AM',  status: 'confirmed', color: 'from-blue-500 to-indigo-500' },
-  { initials: 'SK', name: 'Sarah K.', service: 'Interior Only',    time: '12:30 PM', status: 'confirmed', color: 'from-violet-500 to-purple-500' },
-  { initials: 'MD', name: 'Mike D.',  service: 'Paint Correction', time: '3:00 PM',  status: 'pending',   color: 'from-emerald-500 to-teal-500' },
-]
-
-const ICON_C = {
-  blue:    'bg-blue-500/10 text-blue-400 border-blue-500/20',
-  violet:  'bg-violet-500/10 text-violet-400 border-violet-500/20',
-  emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  teal:    'bg-teal-500/10 text-teal-400 border-teal-500/20',
-  amber:   'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  rose:    'bg-rose-500/10 text-rose-400 border-rose-500/20',
-  cyan:    'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
-  orange:  'bg-orange-500/10 text-orange-400 border-orange-500/20',
-  red:     'bg-red-500/10 text-red-400 border-red-500/20',
-  lime:    'bg-lime-500/10 text-lime-400 border-lime-500/20',
-  sky:     'bg-sky-500/10 text-sky-400 border-sky-500/20',
-  purple:  'bg-purple-500/10 text-purple-400 border-purple-500/20',
-}
-
-// ── Scroll reveal ─────────────────────────────────────────────────────────────
-
-function useReveal() {
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.style.opacity = '1'
-          e.target.style.transform = 'translateY(0) scale(1)'
-          io.unobserve(e.target)
-        }
-      }),
-      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' },
-    )
-    document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el))
-    return () => io.disconnect()
-  }, [])
-}
-
-const reveal = (delay = 0) => ({
-  'data-reveal': true,
-  style: {
-    opacity: 0,
-    transform: 'translateY(28px) scale(0.99)',
-    transition: `opacity 0.6s cubic-bezier(0.16,1,0.3,1) ${delay}s, transform 0.6s cubic-bezier(0.16,1,0.3,1) ${delay}s`,
-  },
-})
-
-// ── Sub-components ────────────────────────────────────────────────────────────
-
-function AppMockup() {
+function Segmented({ label, options, value, onChange, extra }) {
   return (
-    <div className="relative select-none">
-      <div className="pointer-events-none absolute -inset-6 rounded-3xl bg-blue-600/10 blur-3xl" />
+    <fieldset>
+      <legend className="mb-2 text-[13px] font-semibold text-ink">{label}</legend>
+      <div className="grid grid-cols-2 gap-1.5">
+        {options.map((o) => {
+          const on = o.id === value
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(o.id)}
+              className={`rounded-field border px-2.5 py-2 text-left text-[13px] leading-tight transition-colors ${
+                on ? 'border-accent bg-accent-tint text-ink' : 'border-line bg-surface text-ink-2 hover:border-ink/20'
+              }`}
+            >
+              <span className="block font-medium">{o.label}</span>
+              <span className="tabular block text-[12px] text-muted">{extra(o.id)}</span>
+            </button>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
 
-      {/* Main card */}
-      <div className="relative rounded-2xl border border-white/10 bg-[#161929]/90 p-5 shadow-2xl backdrop-blur-xl">
-        <div className="mb-4 flex items-center justify-between">
-          <span className="text-[13px] font-semibold text-white">Today's Schedule</span>
-          <span className="text-[11px] text-slate-500">3 jobs</span>
-        </div>
+// A working copy of the customer booking page's quote step, using the same math the server uses.
+function BookingDemo() {
+  const [picked, setPicked] = useState(['full'])
+  const [sizeId, setSizeId] = useState('suv')
+  const [conditionId, setConditionId] = useState('moderate')
+  const services = DEMO_SERVICES.filter((s) => picked.includes(s.id))
+  const quote = calcQuote({ services, sizeId, conditionId, settings: DEMO_SETTINGS })
+  const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
 
-        {/* Stats */}
-        <div className="mb-4 grid grid-cols-2 gap-2">
-          <div className="rounded-xl bg-blue-500/10 p-3">
-            <p className="mb-0.5 text-[10px] font-medium text-blue-400">Today's Revenue</p>
-            <p className="text-lg font-bold text-white">$485</p>
-          </div>
-          <div className="rounded-xl bg-emerald-500/10 p-3">
-            <p className="mb-0.5 text-[10px] font-medium text-emerald-400">This Month</p>
-            <p className="text-lg font-bold text-white">$4,820</p>
-          </div>
-        </div>
-
-        {/* Booking rows */}
-        <div className="space-y-2">
-          {MOCK_BOOKINGS.map((b) => (
-            <div key={b.name} className="flex items-center gap-3 rounded-xl bg-white/[0.035] p-3">
-              <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${b.color} text-[11px] font-bold text-white`}>
-                {b.initials}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[12px] font-medium text-white">{b.name}</p>
-                <p className="truncate text-[11px] text-slate-500">{b.service}</p>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="text-[11px] text-slate-400">{b.time}</p>
-                <span className={`text-[10px] font-semibold ${b.status === 'confirmed' ? 'text-emerald-400' : 'text-amber-400'}`}>
-                  {b.status}
-                </span>
-              </div>
+  return (
+    <div className="mx-auto w-full max-w-[360px]">
+      <p className="mb-3 text-center text-sm text-ink-2">
+        <Chip className="mr-2">Example booking page</Chip>Tap to try it.
+      </p>
+      <div className="overflow-hidden rounded-[2.25rem] border-[10px] border-ink bg-surface shadow-[0_24px_48px_-12px_rgba(17,24,39,0.25)]">
+        <div className="border-b border-line px-5 pb-4 pt-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-sm font-bold text-white">PS</span>
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-ink">Pine State Detailing</p>
+              <p className="truncate text-[13px] text-muted">Book online and see your price now.</p>
             </div>
-          ))}
+          </div>
         </div>
-      </div>
 
-      {/* Floating notification — bottom-left */}
-      <div className="absolute -bottom-5 -left-5 flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#161929] p-3 shadow-xl">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/10">
-          <Star size={13} className="fill-amber-400 text-amber-400" />
-        </div>
-        <div>
-          <p className="text-[10px] text-slate-500">New Review</p>
-          <p className="text-[12px] font-semibold text-white">★★★★★ "Amazing detail!"</p>
-        </div>
-      </div>
+        <div className="space-y-5 px-5 py-5">
+          <fieldset>
+            <legend className="mb-2 text-[13px] font-semibold text-ink">Service</legend>
+            <div className="space-y-1.5">
+              {DEMO_SERVICES.map((s) => {
+                const on = picked.includes(s.id)
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggle(s.id)}
+                    className={`flex w-full items-center gap-3 rounded-field border px-3 py-2.5 text-left transition-colors ${
+                      on ? 'border-accent bg-accent-tint' : 'border-line hover:border-ink/20'
+                    }`}
+                  >
+                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${on ? 'border-accent bg-accent text-white' : 'border-line bg-surface'}`}>
+                      {on && <Check size={13} strokeWidth={3} />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14px] font-medium text-ink">{s.name}</span>
+                      <span className="block truncate text-[12px] text-muted">{s.note}</span>
+                    </span>
+                    <span className="tabular text-[14px] font-medium text-ink">{formatMoney(s.price)}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
 
-      {/* Floating notification — top-right */}
-      <div className="absolute -right-5 -top-5 flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#161929] p-3 shadow-xl">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10">
-          <Check size={13} className="text-emerald-400" strokeWidth={2.5} />
+          <Segmented
+            label="Vehicle"
+            options={SIZE_OPTIONS}
+            value={sizeId}
+            onChange={setSizeId}
+            extra={(id) => (DEMO_SETTINGS.size_surcharges[id] ? `+$${DEMO_SETTINGS.size_surcharges[id]}` : 'Base price')}
+          />
+          <Segmented
+            label="Condition"
+            options={CONDITION_OPTIONS.map((o) => ({ ...o, label: o.label }))}
+            value={conditionId}
+            onChange={setConditionId}
+            extra={(id) => (DEMO_SETTINGS.condition_pct[id] ? `+${DEMO_SETTINGS.condition_pct[id]}%` : 'No extra')}
+          />
         </div>
-        <div>
-          <p className="text-[10px] text-slate-500">New Booking</p>
-          <p className="text-[12px] font-semibold text-white">Full Detail · Tue 2pm</p>
+
+        <div className="flex items-center justify-between gap-3 border-t border-line bg-canvas px-5 py-4">
+          <div>
+            <p className="text-[12px] text-muted">Your price</p>
+            <p aria-live="polite" className="text-2xl font-bold tracking-tight text-ink">
+              <span key={quote.total} className="tabular inline-block animate-fade-in-up motion-reduce:animate-none">{formatMoney(quote.total)}</span>
+            </p>
+          </div>
+          <span className="rounded-card bg-accent px-4 py-2.5 text-[14px] font-semibold text-white" aria-hidden="true">
+            Request booking
+          </span>
         </div>
       </div>
     </div>
   )
 }
 
-// ── Main ─────────────────────────────────────────────────────────────────────
+function FeatureRow({ title, body, pro, children, flip }) {
+  return (
+    <div className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
+      <div className={flip ? 'md:order-2' : ''}>
+        <h3 className="text-2xl font-bold tracking-tight text-ink">
+          {title}
+          {pro && <Chip className="ml-3 align-middle">Pro</Chip>}
+        </h3>
+        <p className="mt-3 max-w-md text-lg leading-relaxed text-ink-2">{body}</p>
+      </div>
+      <div className={flip ? 'md:order-1' : ''}>{children}</div>
+    </div>
+  )
+}
+
+function CarMarks() {
+  const marks = [[17, 120], [60, 231], [60, 74]] // driver door, rear bumper, windshield
+  const line = { fill: 'none', stroke: '#111827', strokeWidth: 1.5 }
+  return (
+    <svg viewBox="0 0 120 244" className="mx-auto my-4 h-56" role="img" aria-label="Top view of a car with three marked damage spots">
+      {[[10, 44], [100, 44], [10, 176], [100, 176]].map(([x, y]) => (
+        <rect key={`${x}${y}`} x={x - 6} y={y} width="12" height="30" rx="4" fill="#111827" />
+      ))}
+      <path d="M60 6 C34 6 20 14 18 34 L16 210 C17 228 32 236 60 236 C88 236 103 228 104 210 L102 34 C100 14 86 6 60 6 Z" fill="#F7F8FA" stroke="#111827" strokeWidth="2" />
+      <path d="M17 84 L5 78 L7 90 Z M103 84 L115 78 L113 90 Z" fill="#111827" />
+      <path d="M26 66 Q60 56 94 66 L88 94 Q60 88 32 94 Z" fill="#fff" {...line} />
+      <rect x="32" y="96" width="56" height="72" rx="6" {...line} />
+      <path d="M32 170 Q60 176 88 170 L92 192 Q60 200 28 192 Z" fill="#fff" {...line} />
+      <path d="M36 22 Q60 16 84 22 M18 124 L102 124" {...line} strokeDasharray="3 3" />
+      {marks.map(([x, y], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r="9" fill="rgb(var(--accent))" stroke="#fff" strokeWidth="2" />
+          <text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{i + 1}</text>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function Row({ label, value, strong }) {
+  return (
+    <div className="flex items-center justify-between border-t border-line py-2.5 text-[15px] first:border-0">
+      <span className="text-ink-2">{label}</span>
+      <span className={`tabular ${strong ? 'font-semibold text-ink' : 'text-ink'}`}>{value}</span>
+    </div>
+  )
+}
 
 export default function Landing() {
-  useReveal()
-
-  const scrollToFeatures = () =>
-    document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })
-
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#090b12] text-white">
-
-      {/* ── Nav ── */}
-      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.05] bg-[#090b12]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/30">
-              <Sparkles size={15} className="text-white" />
-            </div>
-            <span className="text-[15px] font-semibold tracking-tight text-white">DetailDesk</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="/login"
-              className="px-3 py-1.5 text-sm font-medium text-slate-400 transition-colors hover:text-white"
-            >
-              Sign In
-            </Link>
-            <Link
-              to="/signup"
-              className="rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-1.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition-all hover:from-blue-500 hover:to-indigo-500 hover:-translate-y-px"
-            >
-              Start Free Trial
-            </Link>
-          </div>
+    <div className="min-h-screen bg-surface text-ink">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/95">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+          <Link to="/" aria-label="DetailDesk home"><Wordmark /></Link>
+          <nav className="flex items-center gap-1 sm:gap-2">
+            <a href="#pricing" className="hidden rounded-card px-3 py-2 text-sm font-medium text-ink-2 hover:text-ink sm:block">Pricing</a>
+            <Button as={Link} to="/login" variant="ghost">Log in</Button>
+            <Button as={Link} to="/signup" className="hidden sm:inline-flex">Get started</Button>
+          </nav>
         </div>
-      </nav>
+      </header>
 
-      {/* ── Hero ── */}
-      <section className="relative flex min-h-screen items-center pt-20">
-        {/* Ambient background */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute left-1/4 top-1/4 h-[700px] w-[700px] -translate-x-1/2 -translate-y-1/4 rounded-full bg-blue-600/8 blur-[140px]" />
-          <div className="absolute right-1/4 top-1/2 h-[500px] w-[500px] rounded-full bg-indigo-600/6 blur-[100px]" />
-          <div className="absolute bottom-1/4 left-1/3 h-[400px] w-[400px] rounded-full bg-violet-600/5 blur-[90px]" />
-        </div>
-        {/* Dot grid */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-20"
-          style={{
-            backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px)',
-            backgroundSize: '30px 30px',
-          }}
-        />
-        {/* Vignette */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#090b12]" />
-
-        <div className="relative mx-auto w-full max-w-6xl px-6 py-16">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
-
-            {/* Left — copy */}
+      <main>
+        {/* Hero */}
+        <section className="border-b border-line bg-canvas">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_400px] lg:gap-20 lg:py-12">
             <div>
-              {/* Badge */}
-              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-500/25 bg-blue-500/8 px-4 py-1.5 text-sm font-medium text-blue-300">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-400" />
-                Built for mobile detailers
-              </div>
-
-              {/* Headline */}
-              <h1 className="mb-6 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-                <span className="text-white">Run Your Detailing</span>
-                <br />
-                <span className="text-white">Business </span>
-                <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-violet-400 bg-clip-text text-transparent">
-                  Like a Pro
-                </span>
+              <h1 className="text-[2.75rem] font-bold leading-[1.04] tracking-[-0.03em] text-ink sm:text-6xl">
+                Book more jobs while your hands are wet.
               </h1>
-
-              {/* Subheadline */}
-              <p className="mb-9 text-lg leading-relaxed text-slate-400 sm:text-xl">
-                Smart scheduling, client management, estimates, invoices, condition reports, and more —{' '}
-                <span className="text-slate-300">built by a detailer who got tired of juggling tools.</span>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2 sm:text-xl">
+                A booking page and job tracker for mobile detailers: customers get a price for their car and book an open time, and you run the job from your phone.
               </p>
-
-              {/* CTAs */}
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  to="/signup"
-                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-7 py-3.5 text-base font-semibold text-white shadow-xl shadow-blue-500/25 transition-all hover:-translate-y-0.5 hover:from-blue-500 hover:to-indigo-500 hover:shadow-blue-500/40"
-                >
-                  Start Free Trial
-                  <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
-                </Link>
-                <button
-                  onClick={scrollToFeatures}
-                  className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-7 py-3.5 text-base font-medium text-slate-300 backdrop-blur-sm transition-all hover:bg-white/10 hover:text-white"
-                >
-                  See How It Works
-                  <ChevronDown size={16} />
-                </button>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Button as={Link} to="/signup" size="lg" className="w-full sm:w-auto">
+                  Set up your booking page <ArrowRight size={18} />
+                </Button>
+                <Button as="a" href="#pricing" size="lg" variant="secondary" className="w-full sm:w-auto">See pricing</Button>
               </div>
-
-              <p className="mt-6 text-sm text-slate-600">
-                14-day free trial · No credit card required · Cancel anytime
-              </p>
+              <p className="mt-4 text-sm text-muted">Free to start. Your booking page is part of Pro, $29 a month.</p>
             </div>
-
-            {/* Right — app mockup */}
-            <div className="hidden lg:block">
-              <AppMockup />
-            </div>
+            <BookingDemo />
           </div>
-        </div>
+        </section>
 
-        {/* Scroll cue */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce opacity-25">
-          <ChevronDown size={22} className="text-slate-400" />
-        </div>
-      </section>
-
-      {/* ── Features ── */}
-      <section id="features" className="relative py-28">
-        <div className="mx-auto max-w-6xl px-6">
-
-          <div className="mb-16 text-center" {...reveal()}>
-            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-400">
-              Features
-            </p>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Everything your detailing business needs
-            </h2>
-            <p className="mt-4 text-lg text-slate-500">
-              Stop juggling apps. DetailDesk handles it all in one clean dashboard.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f, i) => (
-              <div
-                key={f.title}
-                {...reveal(i * 0.06)}
-                className="group rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6 backdrop-blur-sm transition-all duration-300 hover:border-white/[0.1] hover:bg-white/[0.04]"
-              >
-                <div className={`mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border ${ICON_C[f.color]}`}>
-                  <f.icon size={20} />
-                </div>
-                <h3 className="mb-2 text-[15px] font-semibold text-white">{f.title}</h3>
-                <p className="text-sm leading-relaxed text-slate-500">{f.desc}</p>
-              </div>
+        {/* How it works */}
+        <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
+          <h2 className="max-w-2xl text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Stop quoting in the DMs.
+          </h2>
+          <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
+            {[
+              ['Add your services', 'Your prices, how much extra for an SUV or a truck, and how much for a car that’s rough inside.'],
+              ['Share your link', 'Bio, texts, Google profile, the back of your business card. It works on any phone.'],
+              ['Show up to booked jobs', 'Each booking lands on your calendar with the car, the address and the price already agreed.'],
+            ].map(([t, b], i) => (
+              <li key={t} className="border-t-2 border-ink pt-5">
+                <h3 className="text-xl font-semibold text-ink"><span className="tabular mr-2 text-muted">{i + 1}</span>{t}</h3>
+                <p className="mt-2 leading-relaxed text-ink-2">{b}</p>
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
+          </ol>
+        </section>
 
-      {/* ── Social Proof ── */}
-      <section className="relative overflow-hidden py-24">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-1/2 h-[500px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/5 blur-[100px]" />
-        </div>
-
-        <div className="relative mx-auto max-w-3xl px-6">
-          <div
-            {...reveal()}
-            className="rounded-3xl border border-white/[0.07] bg-white/[0.02] p-10 text-center backdrop-blur-sm"
-          >
-            <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-500/15 to-indigo-500/15">
-              <Sparkles size={24} className="text-blue-400" />
-            </div>
-
-            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-400">
-              Built by a real detailer
-            </p>
-
-            <h2 className="mb-6 text-2xl font-bold text-white sm:text-3xl">
-              Made for the grind, not the spreadsheet
+        {/* What you see */}
+        <section className="border-y border-line bg-canvas">
+          <div className="mx-auto max-w-6xl space-y-20 px-5 py-20 sm:px-8 lg:space-y-28 lg:py-28">
+            <h2 className="max-w-2xl text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+              Then run the job from your phone.
             </h2>
 
-            <p className="mx-auto max-w-xl text-base leading-relaxed text-slate-400">
-              DetailDesk was built by someone who runs a mobile detailing business and got tired of
-              juggling texts, spreadsheets, and sticky notes. Every feature was designed around real
-              detailing workflows — so you spend less time on admin and more time behind the buffer.
-            </p>
+            <FeatureRow title="Today, first thing" body="Open the app and the next job is on top: the time, the car, the address with a map button, and a button to start the clock.">
+              <Card className="p-6 shadow-[0_8px_24px_-12px_rgba(17,24,39,0.18)]">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold text-ink">Next job <Chip className="ml-2">Example</Chip></p>
+                  <Chip tone="ok">Confirmed</Chip>
+                </div>
+                <p className="tabular mt-3 text-3xl font-bold tracking-tight text-ink">9:00 AM</p>
+                <p className="mt-1 text-ink-2">Full detail · SUV / Crossover · Moderate</p>
+                <p className="mt-1 flex items-center gap-1.5 text-ink-2"><MapPin size={15} /> 22 Example Rd, Hallowell</p>
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  <Button variant="secondary" tabIndex={-1} aria-hidden="true"><MapPin size={16} /> Map</Button>
+                  <Button tabIndex={-1} aria-hidden="true"><Play size={16} /> Start timer</Button>
+                </div>
+              </Card>
+            </FeatureRow>
 
-            <div className="mt-8 flex items-center justify-center gap-1">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} size={16} className="fill-amber-400 text-amber-400" />
-              ))}
-              <span className="ml-2.5 text-sm text-slate-500">Designed from real field experience</span>
+            <FeatureRow flip pro title="Condition reports before you touch it" body="Walk around the car, tap where the damage is, add photos. If someone says you scratched their door, you have the report with their car on it.">
+              <Card className="p-6 shadow-[0_8px_24px_-12px_rgba(17,24,39,0.18)]">
+                <p className="flex items-center justify-between text-sm font-semibold text-ink">Condition report · 2021 Toyota RAV4 <Chip>Example</Chip></p>
+                <CarMarks />
+                <div className="mt-4">
+                  <Row label="1. Driver door" value="Scratch" />
+                  <Row label="2. Rear bumper" value="Paint chip" />
+                  <Row label="3. Windshield" value="Crack" />
+                  <Row label="Photos" value="6" strong />
+                </div>
+              </Card>
+            </FeatureRow>
+
+            <FeatureRow title="Timer, tip and invoice" body="Start the timer when you start, log the tip when they hand it over, and send the invoice before you pack up.">
+              <Card className="p-6 shadow-[0_8px_24px_-12px_rgba(17,24,39,0.18)]">
+                <p className="flex items-center justify-between text-sm font-semibold text-ink">Job summary <Chip>Example</Chip></p>
+                <div className="mt-4">
+                  <Row label="Time on job" value="3:52:10" />
+                  <Row label="Full detail" value="$190.00" />
+                  <Row label="Vehicle size: SUV / Crossover" value="$30.00" />
+                  <Row label="Condition: Moderate (+10%)" value="$19.00" />
+                  <Row label="Tip" value="$25.00" />
+                  <Row label="Total" value="$264.00" strong />
+                </div>
+              </Card>
+            </FeatureRow>
+          </div>
+        </section>
+
+        {/* Founder */}
+        <section className="bg-ink text-white">
+          <div className={`mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 sm:px-8 lg:py-24 ${FOUNDER_PHOTO ? 'md:grid-cols-[320px_1fr]' : ''}`}>
+            {FOUNDER_PHOTO && (
+              <img src={FOUNDER_PHOTO} alt="Byron on a detailing job" className="aspect-[4/5] w-full rounded-card object-cover" />
+            )}
+            <div className="max-w-2xl">
+              <p className="text-2xl font-semibold leading-snug tracking-tight sm:text-3xl">
+                “I ran a mobile detailing business in Augusta, Maine. I built this because I got tired of juggling texts,
+                spreadsheets and sticky notes.”
+              </p>
+              <p className="mt-6 text-white/70">Byron, who made DetailDesk</p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── Pricing ── */}
-      <section id="pricing" className="py-28">
-        <div className="mx-auto max-w-6xl px-6">
-
-          <div className="mb-16 text-center" {...reveal()}>
-            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-400">
-              Pricing
-            </p>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Simple, transparent pricing
-            </h2>
-            <p className="mt-4 text-lg text-slate-500">
-              One plan. Everything included. No surprises.
-            </p>
-          </div>
-
-          <div {...reveal(0.1)} className="relative mx-auto max-w-md">
-            {/* Outer glow */}
-            <div className="pointer-events-none absolute -inset-px rounded-3xl bg-gradient-to-b from-blue-500/20 via-indigo-500/10 to-transparent blur-sm" />
-
-            <div className="relative overflow-hidden rounded-3xl border border-blue-500/20 bg-[#0f1520] p-8 shadow-2xl shadow-blue-500/10">
-              {/* Inner shimmer line */}
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/40 to-transparent" />
-
-              <div className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
-                Most Popular
-              </div>
-
-              <h3 className="mb-1 text-xl font-bold text-white">DetailDesk Pro</h3>
-              <p className="mb-6 text-sm text-slate-500">Everything you need to run your business</p>
-
-              <div className="mb-8 flex items-baseline gap-1">
-                <span className="text-5xl font-extrabold tracking-tight text-white">$29</span>
-                <span className="text-lg text-slate-500">/month</span>
-              </div>
-
-              <Link
-                to="/signup"
-                className="mb-8 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3.5 text-base font-semibold text-white shadow-lg shadow-blue-500/20 transition-all hover:from-blue-500 hover:to-indigo-500 hover:shadow-blue-500/30"
-              >
-                Start Free Trial
-                <ArrowRight size={16} />
-              </Link>
-
-              <div className="mb-6 border-t border-white/[0.06]" />
-
-              <ul className="space-y-3.5">
-                {PRICING_ITEMS.map(item => (
-                  <li key={item} className="flex items-center gap-3">
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/10">
-                      <Check size={11} className="text-blue-400" strokeWidth={2.5} />
-                    </div>
-                    <span className="text-sm text-slate-300">{item}</span>
-                  </li>
+        {/* Pricing */}
+        <section id="pricing" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-20 sm:px-8 lg:py-28">
+          <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Pricing</h2>
+          <p className="mt-3 max-w-xl text-lg text-ink-2">Start free. Move to Pro when you want your booking page live.</p>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">
+            <Card className="p-7">
+              <h3 className="text-lg font-semibold text-ink">Free</h3>
+              <p className="mt-2 text-4xl font-bold tracking-tight text-ink">$0</p>
+              <ul className="mt-6 space-y-3">
+                {FREE_ITEMS.map((t) => (
+                  <li key={t} className="flex gap-3 text-ink-2"><Check size={18} className="mt-0.5 shrink-0 text-ink" />{t}</li>
                 ))}
               </ul>
-
-              <p className="mt-7 text-center text-xs text-slate-600">
-                14-day free trial · No credit card required
-              </p>
-            </div>
+              <Button as={Link} to="/signup" variant="secondary" size="lg" className="mt-8 w-full">Start free</Button>
+            </Card>
+            <Card className="border-ink p-7">
+              <h3 className="text-lg font-semibold text-ink">Pro</h3>
+              <p className="mt-2 text-4xl font-bold tracking-tight text-ink">$29<span className="text-lg font-medium text-muted"> / month</span></p>
+              <ul className="mt-6 space-y-3">
+                {PRO_ITEMS.map((t) => (
+                  <li key={t} className="flex gap-3 text-ink-2"><Check size={18} className="mt-0.5 shrink-0 text-accent" />{t}</li>
+                ))}
+              </ul>
+              <Button as={Link} to="/signup" size="lg" className="mt-8 w-full">Set up your booking page</Button>
+            </Card>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── CTA Banner ── */}
-      <section className="py-16">
-        <div className="mx-auto max-w-6xl px-6">
-          <div {...reveal()} className="relative overflow-hidden rounded-3xl px-10 py-16 text-center shadow-2xl shadow-blue-500/15">
-            {/* Gradient fill */}
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700" />
-            {/* Dot overlay */}
-            <div
-              className="pointer-events-none absolute inset-0 opacity-[0.15]"
-              style={{
-                backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.2) 1px, transparent 1px)',
-                backgroundSize: '22px 22px',
-              }}
-            />
-            {/* Top shimmer */}
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-
-            <div className="relative">
-              <h2 className="mb-4 text-3xl font-bold text-white sm:text-4xl">
-                Ready to level up your business?
-              </h2>
-              <p className="mb-8 text-lg text-blue-100/80">
-                Join detailers who run their operation with DetailDesk.
-              </p>
-              <Link
-                to="/signup"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-8 py-3.5 text-base font-semibold text-blue-700 shadow-xl transition-all hover:-translate-y-0.5 hover:bg-blue-50 hover:shadow-2xl"
-              >
-                Get Started Free
-                <ArrowRight size={16} />
-              </Link>
-            </div>
+        {/* Everything else */}
+        <section className="border-t border-line">
+          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:px-8 md:grid-cols-[1fr_2fr]">
+            <h2 className="text-2xl font-bold tracking-tight text-ink">Also in the app</h2>
+            <ul className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
+              {EVERYTHING_ELSE.map((t) => (
+                <li key={t} className="border-b border-line pb-3 text-ink-2">{t}</li>
+              ))}
+            </ul>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── Footer ── */}
-      <footer className="border-t border-white/[0.05] py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-6 sm:flex-row">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600">
-              <Sparkles size={13} className="text-white" />
-            </div>
-            <span className="text-sm font-semibold text-slate-400">DetailDesk</span>
+        {/* Close */}
+        <section className="border-t border-line bg-canvas">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 py-16 sm:px-8 md:flex-row md:items-center">
+            <h2 className="text-3xl font-bold tracking-tight text-ink">Set up your booking page tonight.</h2>
+            <Button as={Link} to="/signup" size="lg">Get started <ArrowRight size={18} /></Button>
           </div>
+        </section>
+      </main>
 
-          <p className="text-sm text-slate-600">
-            © {new Date().getFullYear()} DetailDesk. All rights reserved.
-          </p>
-
-          <div className="flex gap-5">
-            <a href="#" className="text-sm text-slate-600 transition-colors hover:text-slate-400">Privacy</a>
-            <a href="#" className="text-sm text-slate-600 transition-colors hover:text-slate-400">Terms</a>
-          </div>
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <Wordmark size={22} className="text-ink" />
+          <p>© {new Date().getFullYear()} DetailDesk. Made by a detailer in Maine.</p>
         </div>
       </footer>
     </div>

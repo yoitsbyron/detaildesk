@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 @layer base {
+  /* The booking page overrides these three with the detailer's color. */
+  :root { --accent: 37 99 235; --accent-hover: 29 78 216; --accent-tint: 239 246 255; }
   * { box-sizing: border-box; }
   body {
     @apply bg-[#0f1117] text-white antialiased;
@@ -10,8 +12,9 @@
 
   ::-webkit-scrollbar { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 99px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
+  ::-webkit-scrollbar-thumb { background: rgba(17,24,39,0.18); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(17,24,39,0.3); }
+  ::selection { background: rgb(var(--accent-tint)); color: #111827; }
 }
 
 /* ── Slide-over ── */
@@ -39,15 +42,4 @@
   animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ── AppLoader shimmer ── */
-@keyframes shimmer {
-  0%   { transform: translateX(-100%); width: 40%; }
-  50%  { transform: translateX(150%);  width: 60%; }
-  100% { transform: translateX(300%);  width: 40%; }
-}
-
-/* ── Icon glow utilities ── */
-.glow-blue    { filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.5)); }
-.glow-violet  { filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.5)); }
-.glow-emerald { filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.5)); }
-.glow-amber   { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.5)); }
+.tabular { font-variant-numeric: tabular-nums; }

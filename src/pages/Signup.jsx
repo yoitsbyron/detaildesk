@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Sparkles, Loader2, MailCheck } from 'lucide-react'
+import { Loader2, MailCheck } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { Wordmark } from '../components/ui'
 
 export default function Signup() {
   const { signUp } = useAuth()
@@ -78,10 +79,7 @@ export default function Signup() {
         {/* Logo */}
         <div className="mb-8 flex justify-center">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600">
-              <Sparkles size={18} className="text-white" />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-slate-900">DetailDesk</span>
+            <Wordmark className="text-slate-900" size={34} />
           </div>
         </div>
 

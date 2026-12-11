@@ -170,15 +170,15 @@ export default function AvailabilityCalendar({
           <button
             onClick={prevMonth}
             disabled={!canGoPrev()}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-white/5 hover:text-slate-300 transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
+            className="rounded-field p-2 text-ink-2 hover:bg-canvas hover:text-ink transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <ChevronLeft size={16} />
           </button>
-          <span className="text-sm font-semibold text-white">{monthLabel}</span>
+          <span className="font-semibold text-ink">{monthLabel}</span>
           <button
             onClick={nextMonth}
             disabled={!canGoNext()}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-white/5 hover:text-slate-300 transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
+            className="rounded-field p-2 text-ink-2 hover:bg-canvas hover:text-ink transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <ChevronRight size={16} />
           </button>
@@ -187,7 +187,7 @@ export default function AvailabilityCalendar({
         {/* Day headers */}
         <div className="grid grid-cols-7 mb-1">
           {DAY_LABELS.map(l => (
-            <div key={l} className="text-center text-[10px] font-semibold uppercase tracking-wider text-slate-600 py-1">
+            <div key={l} className="text-center text-xs font-medium text-muted py-1">
               {l}
             </div>
           ))}
@@ -203,19 +203,19 @@ export default function AvailabilityCalendar({
             const clickable  = state === 'available'
             const dayNum     = parseInt(dateStr.split('-')[2], 10)
 
-            let cls = 'relative flex h-9 w-full items-center justify-center rounded-lg text-sm transition-all select-none '
+            let cls = 'tabular relative flex h-10 w-full items-center justify-center rounded-field text-base transition-colors select-none '
             if (isSelected && state !== 'blocked') {
-              cls += 'bg-blue-600 text-white font-semibold shadow-lg shadow-blue-500/30'
+              cls += 'bg-accent text-white font-semibold'
             } else if (state === 'past' || state === 'outside') {
-              cls += 'text-slate-700 cursor-default'
+              cls += 'text-ink/25 cursor-default'
             } else if (state === 'closed') {
-              cls += 'text-slate-700 cursor-default'
+              cls += 'text-ink/25 cursor-default'
             } else if (state === 'blocked') {
-              cls += 'bg-red-500/5 text-red-900/60 cursor-not-allowed'
+              cls += 'text-ink/25 cursor-not-allowed'
             } else if (state === 'full') {
-              cls += 'text-slate-600 line-through cursor-default'
+              cls += 'text-ink/35 line-through cursor-default'
             } else {
-              cls += `text-white cursor-pointer hover:bg-white/10 ${isToday ? 'ring-1 ring-inset ring-blue-500/50 font-medium' : ''}`
+              cls += `text-ink font-medium cursor-pointer hover:bg-accent-tint ${isToday ? 'ring-1 ring-inset ring-accent' : ''}`
             }
 
             return (
@@ -233,7 +233,7 @@ export default function AvailabilityCalendar({
                   <>
                     {dayNum}
                     {isToday && !isSelected && (
-                      <span className="absolute bottom-1 left-1/2 -translate-x-1/2 h-0.5 w-0.5 rounded-full bg-blue-400" />
+                      <span className="absolute bottom-1 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-accent" />
                     )}
                   </>
                 )}
@@ -243,15 +243,15 @@ export default function AvailabilityCalendar({
         </div>
 
         {/* Legend */}
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-slate-600">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
           <span className="flex items-center gap-1.5">
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-blue-600 text-[9px] text-white font-bold">8</span>
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-accent text-xs text-white font-bold">8</span>
             Selected
           </span>
           <span className="flex items-center gap-1.5"><span className="line-through">8</span>Fully booked</span>
-          <span className="flex items-center gap-1.5"><span className="text-slate-700">8</span>Unavailable</span>
+          <span className="flex items-center gap-1.5"><span className="text-ink/25">8</span>Unavailable</span>
           <span className="flex items-center gap-1.5">
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-red-500/5 text-[9px] text-red-900/60 font-bold">8</span>
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded text-xs text-ink/25 font-bold">8</span>
             Time off
           </span>
         </div>
@@ -260,15 +260,15 @@ export default function AvailabilityCalendar({
       {/* Time slots */}
       {selectedDate && (
         <div>
-          <p className="mb-2.5 text-xs font-medium text-slate-400">
+          <p className="mb-2.5 text-sm font-medium text-ink">
             Available times for {selectedDateLabel}
           </p>
           {selectedIsBlocked ? (
-            <p className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-400">
+            <p className="rounded-field border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-bad">
               This date is blocked — no bookings available.
             </p>
           ) : slotsForSelected.length === 0 ? (
-            <p className="text-xs text-slate-500">No available slots for this day.</p>
+            <p className="text-sm text-muted">No open times this day.</p>
           ) : (
             <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5">
               {slotsForSelected.map(slot => (
@@ -277,12 +277,12 @@ export default function AvailabilityCalendar({
                   type="button"
                   onClick={() => !slot.blocked && onTimeChange(slot.time)}
                   disabled={slot.blocked}
-                  className={`rounded-lg py-2 text-xs font-medium transition-all ${
+                  className={`tabular rounded-field py-2.5 text-sm font-medium transition-colors ${
                     selectedTime === slot.time
-                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20'
+                      ? 'bg-accent text-white'
                       : slot.blocked
-                      ? 'border border-white/5 bg-white/[0.02] text-slate-700 cursor-not-allowed line-through'
-                      : 'border border-white/10 bg-white/5 text-slate-400 hover:border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-300'
+                      ? 'border border-line text-ink/30 cursor-not-allowed line-through'
+                      : 'border border-line bg-surface text-ink hover:border-accent hover:bg-accent-tint'
                   }`}
                 >
                   {fmtTime(slot.minutes)}

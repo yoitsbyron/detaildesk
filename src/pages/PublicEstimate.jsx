@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { CheckCircle2, Sparkles, FileText } from 'lucide-react'
+import { CheckCircle2, FileText } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { SERVICES, ADDONS } from '../data/estimateData'
+import { Wordmark } from '../components/ui'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -104,9 +105,6 @@ export default function PublicEstimate() {
       <header className="sticky top-0 z-10 border-b border-white/5 bg-[#090c14]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 shadow-md shadow-blue-500/30">
-              <Sparkles size={13} className="text-white" />
-            </div>
             <span className="text-sm font-bold text-white">{businessName}</span>
           </div>
           <span className="text-xs text-slate-600">Powered by DetailDesk</span>
@@ -216,9 +214,6 @@ export default function PublicEstimate() {
       {/* Footer */}
       <div className="pb-10 text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2">
-          <div className="flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-br from-blue-500 to-indigo-600">
-            <Sparkles size={10} className="text-white" />
-          </div>
           <span className="text-xs text-slate-500">Powered by DetailDesk</span>
         </div>
       </div>
@@ -231,12 +226,7 @@ export default function PublicEstimate() {
 function PageLoader() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#0f1117]">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-xl shadow-blue-500/30">
-        <Sparkles size={20} className="text-white" />
-      </div>
-      <div className="h-1 w-28 overflow-hidden rounded-full bg-white/5">
-        <div className="h-full animate-[shimmer_1.2s_ease-in-out_infinite] rounded-full bg-blue-500" />
-      </div>
+      <Wordmark className="text-white" size={36} />
     </div>
   )
 }
@@ -272,9 +262,6 @@ function SuccessScreen({ clientName, businessName }) {
         </p>
       </div>
       <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2">
-        <div className="flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-br from-blue-500 to-indigo-600">
-          <Sparkles size={10} className="text-white" />
-        </div>
         <span className="text-xs text-slate-500">Powered by DetailDesk</span>
       </div>
     </div>

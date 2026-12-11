@@ -1,18 +1,19 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, FileText, CalendarDays, Users, UserCheck, Receipt, Package,
-  Settings, Sparkles, LogOut, Zap,
+  Settings, LogOut, Zap,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
+import { Wordmark } from '../ui'
 
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, color: 'text-blue-400',    glow: 'glow-blue'    },
-  { to: '/estimates', label: 'Estimates', icon: FileText,        color: 'text-violet-400',  glow: 'glow-violet'  },
-  { to: '/bookings',  label: 'Bookings',  icon: CalendarDays,    color: 'text-emerald-400', glow: 'glow-emerald' },
-  { to: '/clients',   label: 'Clients',   icon: Users,           color: 'text-amber-400',   glow: 'glow-amber'   },
-  { to: '/employees', label: 'Employees', icon: UserCheck,       color: 'text-teal-400',    glow: 'glow-teal'    },
-  { to: '/expenses',  label: 'Expenses',  icon: Receipt,         color: 'text-rose-400',    glow: 'glow-rose'    },
-  { to: '/inventory', label: 'Inventory', icon: Package,         color: 'text-orange-400',  glow: 'glow-amber'   },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, color: 'text-blue-400' },
+  { to: '/estimates', label: 'Estimates', icon: FileText,        color: 'text-violet-400' },
+  { to: '/bookings',  label: 'Bookings',  icon: CalendarDays,    color: 'text-emerald-400' },
+  { to: '/clients',   label: 'Clients',   icon: Users,           color: 'text-amber-400' },
+  { to: '/employees', label: 'Employees', icon: UserCheck,       color: 'text-teal-400' },
+  { to: '/expenses',  label: 'Expenses',  icon: Receipt,         color: 'text-rose-400' },
+  { to: '/inventory', label: 'Inventory', icon: Package,         color: 'text-orange-400' },
 ]
 
 function avatarInitials(email = '') {
@@ -32,15 +33,12 @@ export default function Sidebar() {
     <aside className="hidden md:flex h-screen w-60 flex-col bg-[#090c14] shrink-0 border-r border-white/5">
       {/* Logo */}
       <div className="flex items-center gap-2.5 px-5 py-5 border-b border-white/5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/30">
-          <Sparkles size={15} className="text-white" />
-        </div>
-        <span className="text-base font-bold tracking-tight text-white">DetailDesk</span>
+        <Wordmark className="text-white" />
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 space-y-0.5 px-3 py-4 overflow-y-auto">
-        {navItems.map(({ to, label, icon: Icon, color, glow }) => (
+        {navItems.map(({ to, label, icon: Icon, color }) => (
           <NavLink
             key={to}
             to={to}
@@ -54,7 +52,7 @@ export default function Sidebar() {
           >
             {({ isActive }) => (
               <>
-                <span className={`shrink-0 transition-all ${isActive ? `${color} ${glow}` : `text-slate-500 group-hover:${color}`}`}>
+                <span className={`shrink-0 transition-all ${isActive ? color : `text-slate-500 group-hover:${color}`}`}>
                   <Icon size={17} />
                 </span>
                 {label}

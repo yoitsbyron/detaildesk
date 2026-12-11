@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { User, Bell, CreditCard, Link as LinkIcon, ChevronRight, Check, Zap, Globe, Copy, CheckCheck, Star, Tag, Plus, Trash2, Pencil, Calendar, X as XIcon, RefreshCw, CalendarDays, CalendarOff, Calculator } from 'lucide-react'
+import { User, Bell, CreditCard, Link as LinkIcon, ChevronRight, Check, Zap, Globe, Copy, CheckCheck, Star, Tag, Plus, Trash2, Pencil, Calendar, X as XIcon, RefreshCw, CalendarDays, CalendarOff, Calculator, Palette } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
@@ -8,6 +8,7 @@ import { isProFeatureGated } from '../lib/planLimits'
 import UpgradeModal from '../components/common/UpgradeModal'
 import { getStoredToken, storeToken, clearToken } from '../lib/googleCalendar'
 import { useServices } from '../contexts/ServicesContext'
+import BookingPageBranding from '../components/settings/BookingPageBranding'
 import { calcQuote, resolveQuoteSettings, SIZE_OPTIONS, CONDITION_OPTIONS, formatMoney } from '../lib/quote'
 
 const NOTIF_DEFAULTS = {
@@ -860,6 +861,11 @@ export default function Settings() {
             </div>
           )}
         </div>
+      </Card>
+
+      {/* Booking page branding */}
+      <Card icon={Palette} title="Your Booking Page">
+        <BookingPageBranding user={user} businessName={profile.business_name || profile.full_name} phone={profile.phone} slug={slug} />
       </Card>
 
       {/* Services & Pricing */}

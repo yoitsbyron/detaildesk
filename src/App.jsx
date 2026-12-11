@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
-import { Sparkles } from 'lucide-react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from './lib/queryClient'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
@@ -19,6 +18,7 @@ import Signup       from './pages/Signup'
 import Landing      from './pages/Landing'
 import PublicBooking  from './pages/PublicBooking'
 import PublicEstimate from './pages/PublicEstimate'
+import { Wordmark } from './components/ui'
 
 // ─── Route guards ─────────────────────────────────────────────────────────────
 
@@ -90,12 +90,7 @@ export default function App() {
 function AppLoader() {
   return (
     <div className="flex h-screen flex-col items-center justify-center gap-4 bg-[#0f1117]">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-xl shadow-blue-500/30">
-        <Sparkles size={20} className="text-white" />
-      </div>
-      <div className="h-1 w-28 overflow-hidden rounded-full bg-white/5">
-        <div className="h-full animate-[shimmer_1.2s_ease-in-out_infinite] rounded-full bg-blue-500" />
-      </div>
+      <Wordmark className="text-white" size={36} />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { MapPin, X } from 'lucide-react'
+import { MapPin, Navigation, X } from 'lucide-react'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -11,20 +11,14 @@ function isTouchDevice() {
 const NAV_OPTIONS = [
   {
     label: 'Apple Maps',
-    emoji: '🗺️',
-    color: 'bg-blue-500/10 text-blue-400',
     url:   (a) => `maps://maps.apple.com/?q=${encodeURIComponent(a)}`,
   },
   {
     label: 'Google Maps',
-    emoji: '📍',
-    color: 'bg-red-500/10 text-red-400',
     url:   (a) => `https://maps.google.com/?q=${encodeURIComponent(a)}`,
   },
   {
     label: 'Waze',
-    emoji: '🚗',
-    color: 'bg-teal-500/10 text-teal-400',
     url:   (a) => `https://waze.com/ul?q=${encodeURIComponent(a)}`,
   },
 ]
@@ -34,22 +28,22 @@ const NAV_OPTIONS = [
 function MapsSheet({ address, onClose }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-[#0f1117] shadow-2xl"
+        className="w-full max-w-sm overflow-hidden rounded-card border border-line bg-surface shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-white/5 px-5 py-4">
+        <div className="flex items-start justify-between border-b border-line px-5 py-4">
           <div>
-            <p className="text-sm font-semibold text-white">Open in Maps</p>
-            <p className="mt-0.5 text-xs text-slate-500 leading-snug">{address}</p>
+            <p className="text-sm font-semibold text-ink">Open in Maps</p>
+            <p className="mt-0.5 text-xs text-muted leading-snug">{address}</p>
           </div>
           <button
             onClick={onClose}
-            className="ml-3 shrink-0 rounded-lg p-1.5 text-slate-500 hover:bg-white/5 hover:text-slate-300 transition-colors"
+            className="ml-3 shrink-0 rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink transition-colors"
           >
             <X size={15} />
           </button>
@@ -62,12 +56,12 @@ function MapsSheet({ address, onClose }) {
               key={opt.label}
               href={opt.url(address)}
               onClick={onClose}
-              className="flex items-center gap-3.5 px-5 py-3.5 hover:bg-white/[0.03] active:bg-white/[0.06] transition-colors"
+              className="flex items-center gap-3.5 px-5 py-3.5 hover:bg-canvas active:bg-canvas transition-colors"
             >
-              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${opt.color}`}>
-                <span className="text-lg leading-none">{opt.emoji}</span>
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-field bg-canvas text-ink-2">
+                <Navigation size={16} aria-hidden="true" />
               </div>
-              <span className="text-sm font-medium text-slate-200">{opt.label}</span>
+              <span className="text-sm font-medium text-ink">{opt.label}</span>
             </a>
           ))}
         </div>
@@ -104,7 +98,7 @@ export function AddressLink({ address, iconSize = 12, className = '' }) {
     <>
       <button
         onClick={handleClick}
-        className={`flex items-start gap-1.5 text-left transition-colors hover:text-blue-400 active:opacity-70 ${className}`}
+        className={`flex items-start gap-1.5 text-left transition-colors hover:text-accent active:opacity-70 ${className}`}
       >
         <MapPin size={iconSize} className="shrink-0 mt-0.5" />
         <span>{address}</span>

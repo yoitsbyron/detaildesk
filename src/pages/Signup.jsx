@@ -51,20 +51,20 @@ export default function Signup() {
   // ── Email-sent success state ──────────────────────────────────────────────
   if (emailSent) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white px-8 py-10 shadow-sm text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-50">
-            <MailCheck size={22} className="text-blue-600" />
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
+        <div className="w-full max-w-sm rounded-card border border-line bg-white px-8 py-10 shadow-sm text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent-tint">
+            <MailCheck size={22} className="text-accent" />
           </div>
-          <h2 className="text-lg font-semibold text-slate-900">Check your inbox</h2>
-          <p className="mt-2 text-sm text-slate-500">
+          <h2 className="text-lg font-semibold text-ink">Check your inbox</h2>
+          <p className="mt-2 text-sm text-muted">
             We sent a confirmation link to{' '}
-            <span className="font-medium text-slate-700">{email}</span>.
+            <span className="font-medium text-ink">{email}</span>.
             Click it to activate your account.
           </p>
           <Link
             to="/login"
-            className="mt-6 inline-block text-sm font-medium text-blue-600 hover:underline"
+            className="mt-6 inline-block text-sm font-medium text-accent hover:underline"
           >
             Back to sign in
           </Link>
@@ -74,25 +74,25 @@ export default function Signup() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="mb-8 flex justify-center">
           <div className="flex items-center gap-2.5">
-            <Wordmark className="text-slate-900" size={34} />
+            <Wordmark className="text-ink" size={34} />
           </div>
         </div>
 
         {/* Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white px-8 py-8 shadow-sm">
+        <div className="rounded-card border border-line bg-white px-8 py-8 shadow-sm">
           <div className="mb-6">
-            <h1 className="text-xl font-semibold text-slate-900">Create your account</h1>
-            <p className="mt-1 text-sm text-slate-500">Get started managing your detailing business.</p>
+            <h1 className="text-xl font-semibold text-ink">Create your account</h1>
+            <p className="mt-1 text-sm text-muted">Get started managing your detailing business.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-600">Email</label>
+              <label className="mb-1.5 block text-xs font-medium text-muted">Email</label>
               <input
                 type="email"
                 value={email}
@@ -105,7 +105,7 @@ export default function Signup() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-600">Password</label>
+              <label className="mb-1.5 block text-xs font-medium text-muted">Password</label>
               <input
                 type="password"
                 value={password}
@@ -118,7 +118,7 @@ export default function Signup() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-600">
+              <label className="mb-1.5 block text-xs font-medium text-muted">
                 Confirm Password
               </label>
               <input
@@ -130,17 +130,17 @@ export default function Signup() {
                 autoComplete="new-password"
                 className={`${inputCls} ${
                   confirm && confirm !== password
-                    ? 'border-red-300 focus:border-red-400 focus:ring-red-400'
+                    ? 'border-red-200 focus:border-red-200 focus:ring-bad/30'
                     : ''
                 }`}
               />
               {confirm && confirm !== password && (
-                <p className="mt-1 text-xs text-red-500">Passwords don't match.</p>
+                <p className="mt-1 text-xs text-bad">Passwords don't match.</p>
               )}
             </div>
 
             {error && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-bad">
                 {error}
               </div>
             )}
@@ -148,7 +148,7 @@ export default function Signup() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-medium text-white hover:bg-accent-hover transition-colors disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading && <Loader2 size={15} className="animate-spin" />}
               {loading ? 'Creating account…' : 'Create account'}
@@ -157,9 +157,9 @@ export default function Signup() {
         </div>
 
         {/* Switch to login */}
-        <p className="mt-5 text-center text-sm text-slate-500">
+        <p className="mt-5 text-center text-sm text-muted">
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-blue-600 hover:text-blue-700 hover:underline">
+          <Link to="/login" className="font-medium text-accent hover:text-accent hover:underline">
             Sign in
           </Link>
         </p>
@@ -169,7 +169,7 @@ export default function Signup() {
 }
 
 const inputCls =
-  'w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition'
+  'w-full rounded-lg border border-line px-3 py-2.5 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent transition'
 
 function friendlyError(msg = '') {
   if (msg.toLowerCase().includes('already registered')) return 'An account with this email already exists.'

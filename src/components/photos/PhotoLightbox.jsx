@@ -24,8 +24,8 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }) {
   if (!photo) return null
 
   const typeColor = photo.photo_type === 'after'
-    ? 'border-emerald-500/30 bg-emerald-500/20 text-emerald-400'
-    : 'border-blue-500/30 bg-blue-500/20 text-blue-400'
+    ? 'border-green-200 bg-green-50 text-ok'
+    : 'border-accent/40 bg-accent-tint text-accent'
 
   return createPortal(
     <div className="fixed inset-0 z-[70] flex flex-col bg-black/97 backdrop-blur-sm">
@@ -37,15 +37,15 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }) {
             {photo.photo_type ?? 'Photo'}
           </span>
           {photo.created_at && (
-            <span className="text-xs text-slate-500">{fmtDate(photo.created_at)}</span>
+            <span className="text-xs text-muted">{fmtDate(photo.created_at)}</span>
           )}
           {photos.length > 1 && (
-            <span className="text-xs text-slate-600">{index + 1} / {photos.length}</span>
+            <span className="text-xs text-muted">{index + 1} / {photos.length}</span>
           )}
         </div>
         <button
           onClick={onClose}
-          className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+          className="rounded-lg p-2 text-ink-2 hover:bg-ink/5 hover:text-ink transition-colors"
         >
           <X size={18} />
         </button>
@@ -56,7 +56,7 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }) {
         {hasPrev && (
           <button
             onClick={() => onNavigate(index - 1)}
-            className="absolute left-2 md:left-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+            className="absolute left-2 md:left-4 flex h-10 w-10 items-center justify-center rounded-full bg-ink/5 text-ink hover:bg-ink/10 transition-colors"
           >
             <ChevronLeft size={22} />
           </button>
@@ -72,7 +72,7 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }) {
         {hasNext && (
           <button
             onClick={() => onNavigate(index + 1)}
-            className="absolute right-2 md:right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+            className="absolute right-2 md:right-4 flex h-10 w-10 items-center justify-center rounded-full bg-ink/5 text-ink hover:bg-ink/10 transition-colors"
           >
             <ChevronRight size={22} />
           </button>
@@ -81,8 +81,8 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }) {
 
       {/* Caption */}
       {photo.caption && (
-        <div className="shrink-0 border-t border-white/10 px-6 py-3 text-center">
-          <p className="text-sm text-slate-300 italic">{photo.caption}</p>
+        <div className="shrink-0 border-t border-line px-6 py-3 text-center">
+          <p className="text-sm text-ink italic">{photo.caption}</p>
         </div>
       )}
 
@@ -96,7 +96,7 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }) {
               className={`relative shrink-0 h-12 w-12 overflow-hidden rounded-lg border-2 transition-all ${
                 i === index
                   ? 'border-white opacity-100 scale-105'
-                  : 'border-white/15 opacity-45 hover:opacity-75'
+                  : 'border-line opacity-45 hover:opacity-75'
               }`}
             >
               <img src={p.src} alt="" className="h-full w-full object-cover" />

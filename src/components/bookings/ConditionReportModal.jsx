@@ -255,29 +255,29 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
-      <div className="relative flex h-full w-full md:w-[560px] flex-col bg-dark-surface border-l border-white/10 shadow-2xl animate-slide-in-right">
+      <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm animate-fade-in" onClick={onClose} />
+      <div className="relative flex h-full w-full md:w-[560px] flex-col bg-surface border-l border-line shadow-2xl animate-slide-in-right">
 
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-white/10 px-6 py-5 shrink-0">
+        <div className="flex items-start justify-between border-b border-line px-6 py-5 shrink-0">
           <div>
             <div className="flex items-center gap-2">
-              <ClipboardList size={16} className="text-slate-400" />
-              <h2 className="text-base font-semibold text-white">Condition Report</h2>
+              <ClipboardList size={16} className="text-ink-2" />
+              <h2 className="text-base font-semibold text-ink">Condition Report</h2>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500">{booking.client} · {serviceName}</p>
+            <p className="mt-0.5 text-xs text-muted">{booking.client} · {serviceName}</p>
           </div>
           <div className="flex items-center gap-2">
             {hasReport && !isEditing && (
               <button
                 onClick={handleDownloadPdf}
-                className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 transition-colors"
+                className="flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink hover:bg-ink/5 transition-colors"
               >
                 <FileDown size={13} />
                 PDF
               </button>
             )}
-            <button onClick={onClose} className="rounded-lg p-1.5 text-slate-500 hover:bg-white/5 hover:text-slate-300 transition-colors">
+            <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink transition-colors">
               <X size={18} />
             </button>
           </div>
@@ -286,15 +286,15 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
         {/* Body */}
         {isLoading ? (
           <div className="flex-1 flex items-center justify-center">
-            <Loader size={20} className="animate-spin text-slate-500" />
+            <Loader size={20} className="animate-spin text-muted" />
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
 
             {hasReport && !isEditing && (
-              <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3">
-                <Check size={15} className="text-emerald-400 shrink-0" />
-                <p className="text-sm text-emerald-300">Condition report on file</p>
+              <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3">
+                <Check size={15} className="text-ok shrink-0" />
+                <p className="text-sm text-ok">Condition report on file</p>
               </div>
             )}
 
@@ -311,9 +311,9 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
                     disabled={!isEditMode}
                     className={`flex-1 rounded-lg border py-1.5 text-xs font-medium transition-all ${
                       vehicleType === vt
-                        ? 'border-blue-500/40 bg-blue-500/10 text-blue-300'
-                        : 'border-white/10 bg-white/5 text-slate-400'
-                    } ${isEditMode ? 'hover:bg-white/10 cursor-pointer' : 'cursor-default'}`}
+                        ? 'border-accent bg-accent-tint text-accent'
+                        : 'border-line bg-canvas text-ink-2'
+                    } ${isEditMode ? 'hover:bg-ink/5 cursor-pointer' : 'cursor-default'}`}
                   >
                     {VEHICLE_LABELS[vt]}
                   </button>
@@ -329,7 +329,7 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
                     <div
                       key={panel}
                       className={`rounded-xl border transition-colors ${
-                        selected ? 'border-orange-500/40 bg-orange-500/10' : 'border-white/10 bg-white/5'
+                        selected ? 'border-amber-200 bg-amber-50' : 'border-line bg-canvas'
                       }`}
                     >
                       <button
@@ -338,11 +338,11 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
                         className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left ${isEditMode ? 'cursor-pointer' : 'cursor-default'}`}
                       >
                         <div className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all ${
-                          selected ? 'border-orange-400 bg-orange-400' : 'border-slate-600 bg-transparent'
+                          selected ? 'border-amber-200 bg-warn' : 'border-ink/20 bg-transparent'
                         }`}>
                           {selected && <Check size={10} className="text-black" strokeWidth={3} />}
                         </div>
-                        <span className={`text-xs font-medium leading-tight ${selected ? 'text-orange-200' : 'text-slate-400'}`}>
+                        <span className={`text-xs font-medium leading-tight ${selected ? 'text-warn' : 'text-ink-2'}`}>
                           {panel}
                         </span>
                       </button>
@@ -356,14 +356,14 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
                             onChange={e => setPanelNote(panel, e.target.value)}
                             onClick={e => e.stopPropagation()}
                             placeholder="Describe damage…"
-                            className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs text-slate-200 placeholder:text-slate-600 outline-none focus:border-orange-500/40 focus:ring-1 focus:ring-orange-500/20"
+                            className="w-full rounded-lg border border-line bg-black/20 px-2.5 py-1.5 text-xs text-ink placeholder:text-muted outline-none focus:border-amber-200 focus:ring-1 focus:ring-warn/30"
                           />
                         </div>
                       )}
 
                       {/* Note display (view mode) */}
                       {selected && !isEditMode && note && (
-                        <p className="px-3 pb-2.5 text-xs italic text-orange-300/70">{note}</p>
+                        <p className="px-3 pb-2.5 text-xs italic text-warn">{note}</p>
                       )}
                     </div>
                   )
@@ -372,11 +372,11 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
 
               {/* Damage summary */}
               {selectedPanels.length > 0 && (
-                <div className="mt-3 rounded-xl border border-orange-500/20 bg-orange-500/5 px-4 py-3">
-                  <p className="text-xs font-semibold text-orange-400">
+                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+                  <p className="text-xs font-semibold text-warn">
                     {selectedPanels.length} panel{selectedPanels.length > 1 ? 's' : ''} with damage
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                  <p className="mt-1 text-xs leading-relaxed text-ink-2">
                     {selectedPanels.join(' · ')}
                   </p>
                 </div>
@@ -394,16 +394,16 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
                     disabled={!isEditMode}
                     className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
                       issues[id]
-                        ? 'border-amber-500/40 bg-amber-500/10'
-                        : 'border-white/10 bg-white/5'
-                    } ${isEditMode ? 'cursor-pointer hover:bg-white/10' : 'cursor-default'}`}
+                        ? 'border-amber-200 bg-amber-50'
+                        : 'border-line bg-canvas'
+                    } ${isEditMode ? 'cursor-pointer hover:bg-ink/5' : 'cursor-default'}`}
                   >
                     <div className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                      issues[id] ? 'border-amber-400 bg-amber-400' : 'border-slate-600 bg-transparent'
+                      issues[id] ? 'border-amber-200 bg-warn' : 'border-ink/20 bg-transparent'
                     }`}>
                       {issues[id] && <Check size={10} className="text-black" strokeWidth={3} />}
                     </div>
-                    <span className={`text-xs font-medium ${issues[id] ? 'text-amber-300' : 'text-slate-400'}`}>
+                    <span className={`text-xs font-medium ${issues[id] ? 'text-warn' : 'text-ink-2'}`}>
                       {label}
                     </span>
                   </button>
@@ -415,8 +415,8 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
             <section>
               <SectionLabel>Notes</SectionLabel>
               {!isEditMode ? (
-                <div className="min-h-[60px] whitespace-pre-wrap rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-slate-300">
-                  {existingReport.notes || <span className="italic text-slate-600">No notes.</span>}
+                <div className="min-h-[60px] whitespace-pre-wrap rounded-xl border border-line bg-canvas px-3 py-2.5 text-sm text-ink">
+                  {existingReport.notes || <span className="italic text-muted">No notes.</span>}
                 </div>
               ) : (
                 <textarea
@@ -424,7 +424,7 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
                   onChange={e => setNotes(e.target.value)}
                   rows={3}
                   placeholder="Document existing damage, special notes…"
-                  className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+                  className="w-full resize-none rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
                 />
               )}
             </section>
@@ -438,7 +438,7 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
                   <button
                     onClick={() => fileRef.current?.click()}
                     disabled={uploading}
-                    className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white transition-colors disabled:opacity-40"
+                    className="flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:bg-ink/5 hover:text-ink transition-colors disabled:opacity-40"
                   >
                     {uploading ? <Loader size={11} className="animate-spin" /> : <Upload size={11} />}
                     {uploading ? 'Uploading…' : 'Add Photo'}
@@ -446,11 +446,11 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
                 </div>
               </div>
               {photos.length === 0 ? (
-                <p className="text-xs italic text-slate-600">No condition photos yet.</p>
+                <p className="text-xs italic text-muted">No condition photos yet.</p>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
                   {photos.map(p => (
-                    <div key={p.id} className="aspect-square overflow-hidden rounded-xl border border-white/10">
+                    <div key={p.id} className="aspect-square overflow-hidden rounded-xl border border-line">
                       <img src={p.src} alt="" className="h-full w-full object-cover" loading="lazy" />
                     </div>
                   ))}
@@ -462,16 +462,16 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
 
         {/* Footer */}
         {!isLoading && (
-          <div className="shrink-0 border-t border-white/10 bg-dark-surface px-6 pb-5 pt-4">
+          <div className="shrink-0 border-t border-line bg-surface px-6 pb-5 pt-4">
             {!hasReport && (
               <div className="flex gap-2">
-                <button onClick={onClose} className="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors">
+                <button onClick={onClose} className="flex-1 rounded-lg border border-line bg-canvas py-2.5 text-sm font-medium text-ink hover:bg-ink/5 transition-colors">
                   Cancel
                 </button>
                 <button
                   onClick={handleSave}
                   disabled={submitting}
-                  className="flex-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20 disabled:opacity-40"
+                  className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-all disabled:opacity-40"
                 >
                   {submitting ? 'Saving…' : 'Submit Report'}
                 </button>
@@ -482,14 +482,14 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
                 <button
                   onClick={handleDelete}
                   disabled={deleting}
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/5 px-4 py-2.5 text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-40"
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-medium text-bad hover:bg-red-100 transition-colors disabled:opacity-40"
                 >
                   {deleting ? <Loader size={13} className="animate-spin" /> : <Trash2 size={13} />}
                   {deleting ? 'Deleting…' : 'Delete'}
                 </button>
                 <button
                   onClick={enterEdit}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-all"
                 >
                   <Pencil size={13} />
                   Edit Report
@@ -498,13 +498,13 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
             )}
             {hasReport && isEditing && (
               <div className="flex gap-2">
-                <button onClick={cancelEdit} disabled={submitting} className="flex-1 rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors disabled:opacity-40">
+                <button onClick={cancelEdit} disabled={submitting} className="flex-1 rounded-lg border border-line bg-canvas py-2.5 text-sm font-medium text-ink hover:bg-ink/5 transition-colors disabled:opacity-40">
                   Cancel
                 </button>
                 <button
                   onClick={handleSave}
                   disabled={submitting}
-                  className="flex-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20 disabled:opacity-40"
+                  className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-all disabled:opacity-40"
                 >
                   {submitting ? 'Saving…' : 'Save Changes'}
                 </button>
@@ -519,5 +519,5 @@ export default function ConditionReportModal({ booking, onClose, onReportSubmitt
 }
 
 function SectionLabel({ children }) {
-  return <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">{children}</p>
+  return <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-muted">{children}</p>
 }

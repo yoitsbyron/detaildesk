@@ -94,23 +94,23 @@ export default function JobPhotosModal({ booking, onClose, onPhotosChange }) {
   return createPortal(
     <>
       <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+        <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onClose} />
         <div
-          className="relative z-10 flex w-full flex-col overflow-hidden rounded-t-2xl md:w-[760px] md:rounded-2xl border border-white/10 bg-[#0c0e15] shadow-2xl"
+          className="relative z-10 flex w-full flex-col overflow-hidden rounded-t-2xl md:w-[760px] md:rounded-2xl border border-line bg-surface shadow-2xl"
           style={{ maxHeight: '92vh' }}
         >
           {/* Header */}
-          <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-5 py-4">
+          <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-4">
             <div className="flex items-center gap-2.5">
-              <Camera size={15} className="text-slate-400" />
+              <Camera size={15} className="text-ink-2" />
               <div>
-                <h2 className="text-sm font-semibold text-white">Job Photos</h2>
-                <p className="text-xs text-slate-500">{booking.client}</p>
+                <h2 className="text-sm font-semibold text-ink">Job Photos</h2>
+                <p className="text-xs text-muted">{booking.client}</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs text-slate-600 mr-1">{photos.length} photo{photos.length !== 1 ? 's' : ''}</span>
-              <button onClick={onClose} className="rounded-lg p-1.5 text-slate-500 hover:bg-white/10 hover:text-white transition-colors">
+              <span className="text-xs text-muted mr-1">{photos.length} photo{photos.length !== 1 ? 's' : ''}</span>
+              <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-ink/5 hover:text-ink transition-colors">
                 <X size={15} />
               </button>
             </div>
@@ -120,7 +120,7 @@ export default function JobPhotosModal({ booking, onClose, onPhotosChange }) {
           <div className="overflow-y-auto p-5">
             {fetching ? (
               <div className="flex items-center justify-center py-16">
-                <Loader size={20} className="animate-spin text-slate-500" />
+                <Loader size={20} className="animate-spin text-muted" />
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-4">
@@ -171,11 +171,11 @@ export default function JobPhotosModal({ booking, onClose, onPhotosChange }) {
 
 function Column({ title, type, photos, allPhotos, uploading, inputRef, onUpload, onDelete, onOpenLightbox, onSaveCaption, accent }) {
   const badge = accent === 'emerald'
-    ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400'
-    : 'border-blue-500/20 bg-blue-500/10 text-blue-400'
+    ? 'border-green-200 bg-green-50 text-ok'
+    : 'border-accent/40 bg-accent-tint text-accent'
   const btn = accent === 'emerald'
-    ? 'border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10'
-    : 'border-blue-500/30 text-blue-400 hover:bg-blue-500/10'
+    ? 'border-green-200 text-ok hover:bg-green-50'
+    : 'border-accent/40 text-accent hover:bg-accent-tint'
 
   return (
     <div className="flex flex-col gap-3">
@@ -186,7 +186,7 @@ function Column({ title, type, photos, allPhotos, uploading, inputRef, onUpload,
             {title}
           </span>
           {photos.length > 0 && (
-            <span className="text-xs text-slate-600">{photos.length}</span>
+            <span className="text-xs text-muted">{photos.length}</span>
           )}
         </div>
         <button
@@ -230,10 +230,10 @@ function Column({ title, type, photos, allPhotos, uploading, inputRef, onUpload,
         <button
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/10 py-8 text-slate-600 transition-colors hover:border-white/20 hover:text-slate-500 disabled:opacity-40 aspect-square"
+          className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line py-8 text-muted transition-colors hover:border-ink/20 hover:text-muted disabled:opacity-40 aspect-square"
         >
           <Upload size={18} />
-          <span className="text-[11px] text-center px-2">Add {title.toLowerCase()} photos</span>
+          <span className="text-xs text-center px-2">Add {title.toLowerCase()} photos</span>
         </button>
       )}
     </div>
@@ -244,7 +244,7 @@ function PhotoTile({ photo, globalIdx, title, badge, onOpenLightbox, onDelete, o
   return (
     <div className="flex flex-col gap-1">
       {/* Square thumbnail */}
-      <div className="group relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-white/5">
+      <div className="group relative aspect-square overflow-hidden rounded-xl border border-line bg-canvas">
         <img
           src={photo.src}
           alt={`${title} photo`}
@@ -260,7 +260,7 @@ function PhotoTile({ photo, globalIdx, title, badge, onOpenLightbox, onDelete, o
         />
 
         {/* Hover overlay + controls — rendered after so they appear on top */}
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors pointer-events-none" />
+        <div className="absolute inset-0 bg-ink/40 group-hover:bg-ink/40 transition-colors pointer-events-none" />
         <div className="absolute top-1.5 right-1.5 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
             onClick={(e) => { e.stopPropagation(); onOpenLightbox(globalIdx) }}
@@ -270,7 +270,7 @@ function PhotoTile({ photo, globalIdx, title, badge, onOpenLightbox, onDelete, o
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(photo) }}
-            className="flex items-center justify-center rounded-lg bg-black/60 p-1.5 text-white hover:bg-red-500/80 transition-colors"
+            className="flex items-center justify-center rounded-lg bg-black/60 p-1.5 text-white hover:bg-red-50 transition-colors"
           >
             <Trash2 size={10} />
           </button>
@@ -279,7 +279,7 @@ function PhotoTile({ photo, globalIdx, title, badge, onOpenLightbox, onDelete, o
 
       {/* Date below photo */}
       {photo.created_at && (
-        <p className="text-[10px] text-slate-600 px-0.5">{fmtDate(photo.created_at)}</p>
+        <p className="text-xs text-muted px-0.5">{fmtDate(photo.created_at)}</p>
       )}
 
       {/* Caption input */}
@@ -289,7 +289,7 @@ function PhotoTile({ photo, globalIdx, title, badge, onOpenLightbox, onDelete, o
         placeholder="Add caption…"
         onBlur={e => onSaveCaption(photo.id, e.target.value)}
         onKeyDown={e => e.key === 'Enter' && e.target.blur()}
-        className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-white placeholder-slate-600 outline-none focus:border-white/20 transition-colors"
+        className="rounded-lg border border-line bg-surface px-2 py-1 text-xs text-ink placeholder-muted outline-none focus:border-ink/20 transition-colors"
       />
     </div>
   )

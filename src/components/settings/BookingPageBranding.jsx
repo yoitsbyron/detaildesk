@@ -87,12 +87,12 @@ export default function BookingPageBranding({ user, businessName, phone, slug })
 
   if (unavailable) {
     return (
-      <p className="mx-6 my-4 rounded-xl border border-amber-500/20 bg-amber-500/5 px-3.5 py-2.5 text-xs text-amber-400">
+      <p className="mx-6 my-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-warn">
         Booking page branding isn't set up on this account yet.
       </p>
     )
   }
-  if (!form) return <p className="px-6 py-4 text-xs text-slate-500">Loading…</p>
+  if (!form) return <p className="px-6 py-4 text-xs text-muted">Loading…</p>
 
   const colorOk = isUsableBrandColor(form.brand_color)
   const name = businessName || 'Your business'
@@ -100,33 +100,33 @@ export default function BookingPageBranding({ user, businessName, phone, slug })
 
   return (
     <div className="px-6 py-4 space-y-5">
-      <p className="text-xs text-slate-500 leading-relaxed">
+      <p className="text-xs text-muted leading-relaxed">
         This is what customers see at the top of your booking page. Your business name and phone come from Account above.
       </p>
 
       {/* Logo */}
       <div>
-        <p className="mb-1.5 text-xs font-medium text-slate-400">Logo</p>
+        <p className="mb-1.5 text-xs font-medium text-ink-2">Logo</p>
         <div className="flex items-center gap-3">
           {form.logo_url
             ? <img src={form.logo_url} alt="Your logo" className="h-12 w-12 rounded-full bg-white object-cover" />
-            : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-slate-300">{initials}</span>}
+            : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink/5 text-sm font-bold text-ink">{initials}</span>}
           <input ref={fileRef} type="file" accept={LOGO_TYPES.join(',')} className="sr-only" id="logo-upload" onChange={e => uploadLogo(e.target.files?.[0])} />
-          <label htmlFor="logo-upload" className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 focus-within:ring-2 focus-within:ring-blue-500/40">
+          <label htmlFor="logo-upload" className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink hover:bg-ink/5 focus-within:ring-2 focus-within:ring-accent/30">
             <Upload size={12} />{uploading ? 'Uploading…' : form.logo_url ? 'Replace' : 'Upload logo'}
           </label>
           {form.logo_url && (
-            <button type="button" onClick={() => set('logo_url', '')} className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:bg-red-500/10 hover:text-red-400">
+            <button type="button" onClick={() => set('logo_url', '')} className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-muted hover:bg-red-50 hover:text-bad">
               <Trash2 size={12} />Remove
             </button>
           )}
         </div>
-        <p className="mt-1.5 text-xs text-slate-600">Square works best. PNG, JPG or WebP, under 2 MB.</p>
+        <p className="mt-1.5 text-xs text-muted">Square works best. PNG, JPG or WebP, under 2 MB.</p>
       </div>
 
       {/* Brand color */}
       <div>
-        <p className="mb-1.5 text-xs font-medium text-slate-400">Brand color</p>
+        <p className="mb-1.5 text-xs font-medium text-ink-2">Brand color</p>
         <div className="flex flex-wrap items-center gap-2">
           {BRAND_PRESETS.map(c => (
             <button
@@ -135,23 +135,23 @@ export default function BookingPageBranding({ user, businessName, phone, slug })
               onClick={() => set('brand_color', c)}
               aria-label={`Use ${c}`}
               aria-pressed={form.brand_color.toLowerCase() === c.toLowerCase()}
-              className="flex h-8 w-8 items-center justify-center rounded-full ring-offset-2 ring-offset-dark-surface aria-pressed:ring-2 aria-pressed:ring-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full ring-offset-2 ring-offset-surface aria-pressed:ring-2 aria-pressed:ring-ink"
               style={{ backgroundColor: c }}
             >
               {form.brand_color.toLowerCase() === c.toLowerCase() && <Check size={14} className="text-white" />}
             </button>
           ))}
-          <label className="ml-1 flex items-center gap-2 text-xs text-slate-400">
-            <input type="color" value={/^#[0-9a-f]{6}$/i.test(form.brand_color) ? form.brand_color : '#2563EB'} onChange={e => set('brand_color', e.target.value)} className="h-8 w-10 cursor-pointer rounded border border-white/10 bg-transparent" />
+          <label className="ml-1 flex items-center gap-2 text-xs text-ink-2">
+            <input type="color" value={/^#[0-9a-f]{6}$/i.test(form.brand_color) ? form.brand_color : '#2563EB'} onChange={e => set('brand_color', e.target.value)} className="h-8 w-10 cursor-pointer rounded border border-line bg-transparent" />
             Custom
           </label>
         </div>
-        {!colorOk && <p className="mt-1.5 text-xs text-amber-400">That color is too light for white button text. Pick a darker one.</p>}
+        {!colorOk && <p className="mt-1.5 text-xs text-warn">That color is too light for white button text. Pick a darker one.</p>}
       </div>
 
       {/* Service area */}
       <div>
-        <label htmlFor="service-area" className="mb-1.5 block text-xs font-medium text-slate-400">Service area</label>
+        <label htmlFor="service-area" className="mb-1.5 block text-xs font-medium text-ink-2">Service area</label>
         <input
           id="service-area"
           type="text"
@@ -159,31 +159,31 @@ export default function BookingPageBranding({ user, businessName, phone, slug })
           value={form.service_area}
           onChange={e => set('service_area', e.target.value)}
           placeholder="Augusta and Hallowell, ME"
-          className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+          className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
         />
       </div>
 
       {/* Preview, in the booking page's own look */}
       <div>
-        <p className="mb-1.5 text-xs font-medium text-slate-400">Preview</p>
+        <p className="mb-1.5 text-xs font-medium text-ink-2">Preview</p>
         <div style={brandStyle(form.brand_color)} className="overflow-hidden rounded-card border border-line bg-canvas text-ink">
           <BrandHeader name={name} logoUrl={form.logo_url} serviceArea={form.service_area.trim()} phone={phone} />
           <div className="p-4">
             <span className="flex w-full items-center justify-center rounded-field bg-accent py-2.5 text-sm font-semibold text-white">Request booking</span>
           </div>
         </div>
-        {slug && <p className="mt-1.5 text-xs text-slate-600">Live at detaildesk.io/book/{slug}</p>}
+        {slug && <p className="mt-1.5 text-xs text-muted">Live at detaildesk.io/book/{slug}</p>}
       </div>
 
       <div className="flex items-center gap-3">
         <button
           onClick={save}
           disabled={saving || uploading}
-          className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saved ? <><Check size={14} />Saved</> : saving ? 'Saving…' : 'Save booking page'}
         </button>
-        {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+        {error && <p role="alert" className="text-xs text-bad">{error}</p>}
       </div>
     </div>
   )

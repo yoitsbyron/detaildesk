@@ -24,33 +24,33 @@ export default function UpgradeModal({ reason, onClose }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-ink/40 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-[#0f1117] p-6 shadow-2xl"
+        className="relative w-full max-w-sm rounded-card border border-line bg-surface p-6 shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-500 hover:bg-white/5 hover:text-slate-300 transition-colors"
+          className="absolute right-4 top-4 rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-ink transition-colors"
         >
           <X size={15} />
         </button>
 
-        <h2 className="mt-4 text-base font-semibold text-white">{title}</h2>
-        <p className="mt-1.5 text-sm text-slate-400 leading-relaxed">{body}</p>
+        <h2 className="mt-4 text-base font-semibold text-ink">{title}</h2>
+        <p className="mt-1.5 text-sm text-ink-2 leading-relaxed">{body}</p>
 
         <div className="mt-5 flex gap-3">
           <button
             onClick={() => { onClose(); navigate('/upgrade') }}
-            className="flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-2.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20"
+            className="flex-1 rounded-xl bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-all"
           >
             Upgrade to Pro
           </button>
           <button
             onClick={onClose}
-            className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors"
+            className="rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm font-medium text-ink hover:bg-ink/5 transition-colors"
           >
             Not now
           </button>

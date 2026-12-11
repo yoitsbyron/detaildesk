@@ -14,10 +14,10 @@ const PRIMARY = [
 ]
 
 const MORE_ITEMS = [
-  { to: '/employees', label: 'Employees', icon: UserCheck, color: 'text-teal-400'   },
-  { to: '/expenses',  label: 'Expenses',  icon: Receipt,   color: 'text-rose-400'   },
-  { to: '/inventory', label: 'Inventory', icon: Package,   color: 'text-orange-400' },
-  { to: '/settings',  label: 'Settings',  icon: Settings,  color: 'text-slate-400'  },
+  { to: '/employees', label: 'Employees', icon: UserCheck },
+  { to: '/expenses',  label: 'Expenses',  icon: Receipt },
+  { to: '/inventory', label: 'Inventory', icon: Package },
+  { to: '/settings',  label: 'Settings',  icon: Settings },
 ]
 
 export default function BottomNav() {
@@ -27,15 +27,15 @@ export default function BottomNav() {
 
   return (
     <>
-      <nav className="fixed bottom-0 inset-x-0 z-40 border-t border-white/10 bg-[#090c14] md:hidden">
+      <nav className="fixed bottom-0 inset-x-0 z-40 border-t border-line bg-surface md:hidden">
         <div className="flex">
           {PRIMARY.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex flex-1 flex-col items-center justify-center gap-1 py-3 text-[10px] font-medium transition-colors ${
-                  isActive ? 'text-blue-400' : 'text-slate-500 hover:text-slate-300'
+                `flex flex-1 flex-col items-center justify-center gap-1 py-3 text-xs font-medium transition-colors ${
+                  isActive ? 'text-accent' : 'text-muted hover:text-ink'
                 }`
               }
             >
@@ -50,8 +50,8 @@ export default function BottomNav() {
 
           <button
             onClick={() => setOpen(true)}
-            className={`flex flex-1 flex-col items-center justify-center gap-1 py-3 text-[10px] font-medium transition-colors ${
-              moreActive ? 'text-blue-400' : 'text-slate-500 hover:text-slate-300'
+            className={`flex flex-1 flex-col items-center justify-center gap-1 py-3 text-xs font-medium transition-colors ${
+              moreActive ? 'text-accent' : 'text-muted hover:text-ink'
             }`}
           >
             <MoreHorizontal size={21} strokeWidth={moreActive ? 2.5 : 1.75} />
@@ -62,19 +62,19 @@ export default function BottomNav() {
 
       {open && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm"
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-sm overflow-hidden rounded-t-2xl border-t border-x border-white/10 bg-[#0f1117]"
+            className="w-full max-w-sm overflow-hidden rounded-t-2xl border-t border-x border-line bg-surface"
             onClick={e => e.stopPropagation()}
           >
             {/* Handle + header */}
             <div className="flex items-center justify-between px-5 pt-4 pb-2">
-              <p className="text-sm font-semibold text-white">More</p>
+              <p className="text-sm font-semibold text-ink">More</p>
               <button
                 onClick={() => setOpen(false)}
-                className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-white/5 hover:text-slate-300"
+                className="rounded-lg p-1.5 text-muted transition-colors hover:bg-canvas hover:text-ink"
               >
                 <X size={15} />
               </button>
@@ -82,14 +82,14 @@ export default function BottomNav() {
 
             {/* Items */}
             <div className="px-3 pb-8 pt-1 space-y-0.5">
-              {MORE_ITEMS.map(({ to, label, icon: Icon, color }) => (
+              {MORE_ITEMS.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
                     `flex items-center gap-3.5 rounded-xl px-4 py-3.5 transition-colors ${
-                      isActive ? 'bg-white/[0.05]' : 'active:bg-white/[0.06]'
+                      isActive ? 'bg-canvas' : 'active:bg-canvas'
                     }`
                   }
                 >
@@ -98,9 +98,9 @@ export default function BottomNav() {
                       <Icon
                         size={20}
                         strokeWidth={1.75}
-                        className={isActive ? 'text-blue-400' : color}
+                        className={isActive ? 'text-accent' : 'text-ink-2'}
                       />
-                      <span className={`text-sm font-medium ${isActive ? 'text-blue-400' : 'text-slate-200'}`}>
+                      <span className={`text-sm font-medium ${isActive ? 'text-accent' : 'text-ink'}`}>
                         {label}
                       </span>
                     </>

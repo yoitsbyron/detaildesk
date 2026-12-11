@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Zap } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
@@ -50,37 +50,31 @@ export default function Pricing() {
       <div className="w-full max-w-sm">
 
         <div className="mb-10 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-white">Upgrade to Pro</h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <h1 className="text-3xl font-bold tracking-tight text-ink">Upgrade to Pro</h1>
+          <p className="mt-2 text-sm text-ink-2">
             Everything you need to run your detailing business.
           </p>
         </div>
 
         {/* Badge */}
-        <div className="flex justify-center mb-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-1 text-xs font-semibold text-white shadow-lg shadow-blue-500/30">
-            <Zap size={10} />
-            Most Popular
-          </span>
-        </div>
 
         {/* Plan card */}
-        <div className="relative overflow-hidden rounded-2xl border border-blue-500/30 bg-dark-surface shadow-2xl shadow-blue-500/10">
+        <div className="relative overflow-hidden rounded-card border border-accent/40 bg-surface">
           {/* Glow backdrop */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-blue-500/5 to-indigo-600/5 rounded-2xl" />
+          <div className="pointer-events-none absolute inset-0 rounded-card" />
 
           <div className="relative px-8 pt-6 pb-8">
-            <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">DetailDesk Pro</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-accent">DetailDesk Pro</p>
             <div className="mt-3 flex items-baseline gap-1">
-              <span className="text-5xl font-bold text-white">$29</span>
-              <span className="text-slate-500">/month</span>
+              <span className="text-5xl font-bold text-ink">$29</span>
+              <span className="text-muted">/month</span>
             </div>
 
             <ul className="mt-8 space-y-3.5">
               {FEATURES.map(f => (
-                <li key={f} className="flex items-center gap-3 text-sm text-slate-300">
-                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/15 border border-blue-500/30">
-                    <Check size={11} className="text-blue-400" strokeWidth={2.5} />
+                <li key={f} className="flex items-center gap-3 text-sm text-ink">
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-tint border border-accent/40">
+                    <Check size={11} className="text-accent" strokeWidth={2.5} />
                   </div>
                   {f}
                 </li>
@@ -90,16 +84,16 @@ export default function Pricing() {
             <button
               onClick={handleUpgrade}
               disabled={loading}
-              className="mt-8 w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3.5 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-xl shadow-blue-500/25 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="mt-8 w-full rounded-xl bg-accent py-3.5 text-sm font-semibold text-white hover:bg-accent-hover transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? 'Redirecting to Stripe…' : 'Subscribe — $29/month'}
             </button>
 
             {error && (
-              <p className="mt-3 text-center text-xs text-red-400">{error}</p>
+              <p className="mt-3 text-center text-xs text-bad">{error}</p>
             )}
 
-            <p className="mt-4 text-center text-xs text-slate-600">
+            <p className="mt-4 text-center text-xs text-muted">
               Secure checkout via Stripe · Cancel anytime
             </p>
           </div>
@@ -108,7 +102,7 @@ export default function Pricing() {
         <div className="mt-6 text-center">
           <button
             onClick={() => navigate(-1)}
-            className="text-xs text-slate-600 hover:text-slate-400 transition-colors"
+            className="text-xs text-muted hover:text-ink-2 transition-colors"
           >
             ← Go back
           </button>

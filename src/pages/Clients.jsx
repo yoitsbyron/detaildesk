@@ -57,20 +57,20 @@ function clientStats(client) {
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 function SkeletonCard() {
   return (
-    <div className="rounded-2xl border border-white/10 bg-dark-surface p-5 animate-pulse">
+    <div className="rounded-card border border-line bg-surface p-5 animate-pulse">
       <div className="flex items-start gap-3">
-        <div className="h-10 w-10 rounded-full bg-white/5" />
+        <div className="h-10 w-10 rounded-full bg-canvas" />
         <div className="flex-1 space-y-2">
-          <div className="h-3.5 w-32 rounded-full bg-white/5" />
-          <div className="h-3 w-20 rounded-full bg-white/5" />
+          <div className="h-3.5 w-32 rounded-full bg-canvas" />
+          <div className="h-3 w-20 rounded-full bg-canvas" />
         </div>
       </div>
       <div className="mt-4 space-y-2">
-        <div className="h-3 w-40 rounded-full bg-white/5" />
-        <div className="h-3 w-28 rounded-full bg-white/5" />
+        <div className="h-3 w-40 rounded-full bg-canvas" />
+        <div className="h-3 w-28 rounded-full bg-canvas" />
       </div>
-      <div className="mt-4 border-t border-white/5 pt-3.5">
-        <div className="h-3 w-36 rounded-full bg-white/5" />
+      <div className="mt-4 border-t border-line pt-3.5">
+        <div className="h-3 w-36 rounded-full bg-canvas" />
       </div>
     </div>
   )
@@ -86,26 +86,26 @@ function ClientCard({ client, onClick, onDelete }) {
   return (
     <div
       onClick={onClick}
-      className="group relative flex cursor-pointer flex-col rounded-2xl border border-white/10 bg-dark-surface p-5 transition-all hover:border-white/20 hover:bg-dark-hover hover:shadow-xl hover:shadow-black/20"
+      className="group relative flex cursor-pointer flex-col rounded-card border border-line bg-surface p-5 transition-all hover:border-ink/20 hover:bg-canvas hover:shadow-xl"
     >
       <button
         onClick={e => { e.stopPropagation(); onDelete(client.id) }}
         title="Delete client"
-        className="invisible group-hover:visible absolute top-3 right-3 rounded-lg p-1.5 text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+        className="invisible group-hover:visible absolute top-3 right-3 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-bad transition-colors"
       >
         <Trash2 size={14} />
       </button>
 
       {/* Header */}
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-sm font-bold text-white shadow-lg shadow-blue-500/20">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-white">
           {initials(client.name)}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-white group-hover:text-blue-300 transition-colors">
+          <p className="font-semibold text-ink group-hover:text-accent transition-colors">
             {client.name}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             {(client.vehicles ?? []).length} vehicle{(client.vehicles ?? []).length !== 1 ? 's' : ''}
           </p>
         </div>
@@ -114,14 +114,14 @@ function ClientCard({ client, onClick, onDelete }) {
       {/* Contact */}
       <div className="mt-3.5 space-y-1.5">
         {client.email && (
-          <div className="flex items-center gap-2 text-xs text-slate-400 truncate">
-            <Mail size={11} className="shrink-0 text-slate-600" />
+          <div className="flex items-center gap-2 text-xs text-ink-2 truncate">
+            <Mail size={11} className="shrink-0 text-muted" />
             <span className="truncate">{client.email}</span>
           </div>
         )}
         {client.phone && (
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Phone size={11} className="shrink-0 text-slate-600" />
+          <div className="flex items-center gap-2 text-xs text-ink-2">
+            <Phone size={11} className="shrink-0 text-muted" />
             <span>{client.phone}</span>
           </div>
         )}
@@ -133,31 +133,31 @@ function ClientCard({ client, onClick, onDelete }) {
           {visible.map(v => (
             <div key={v.id} className="flex items-center gap-2">
               <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full border border-white/10"
+                className="h-2.5 w-2.5 shrink-0 rounded-full border border-line"
                 style={{ backgroundColor: colorToCss(v.color) }}
               />
-              <span className="truncate text-xs text-slate-500">
+              <span className="truncate text-xs text-muted">
                 {v.year} {v.make} {v.model}
               </span>
             </div>
           ))}
-          {extra > 0 && <p className="text-xs text-slate-600 pl-4">+{extra} more</p>}
+          {extra > 0 && <p className="text-xs text-muted pl-4">+{extra} more</p>}
         </div>
       )}
 
       {/* Footer stats */}
-      <div className="mt-4 flex items-center justify-between border-t border-white/5 pt-3.5 text-xs">
-        <span className="text-slate-500">
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-xs">
+        <span className="text-muted">
           {numJobs} job{numJobs !== 1 ? 's' : ''} · Last {formatDateShort(lastDt)}
         </span>
         <div className="flex items-center gap-2">
           {photoJobCount > 0 && (
-            <span className="flex items-center gap-1 text-slate-500">
+            <span className="flex items-center gap-1 text-muted">
               <Camera size={11} />
               {photoJobCount}
             </span>
           )}
-          <span className="font-semibold text-white">${spent}</span>
+          <span className="font-semibold text-ink">${spent}</span>
         </div>
       </div>
     </div>
@@ -316,25 +316,26 @@ export default function Clients() {
         {/* Toolbar */}
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input
               type="text"
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Search by name or email…"
-              className="w-full rounded-lg border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/30"
+              className="w-full rounded-lg border border-line bg-surface py-2 pl-9 pr-3 text-sm text-ink placeholder-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent/30"
             />
           </div>
           <button
             onClick={() => setImportOpen(true)}
-            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3.5 py-2 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+            aria-label="Import clients"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-canvas px-3.5 py-2 text-sm font-medium text-ink hover:bg-ink/5 hover:text-ink transition-colors"
           >
             <Upload size={14} />
             <span className="hidden sm:inline">Import</span>
           </button>
           <button
             onClick={openNewClientForm}
-            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-all"
           >
             <Plus size={15} />
             <span className="hidden sm:inline">Add Client</span>
@@ -354,20 +355,20 @@ export default function Clients() {
             ))}
           </div>
         ) : fetchError ? null : (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-dark-surface py-20 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-              <Users size={24} className="text-slate-500" />
+          <div className="flex flex-col items-center justify-center rounded-card border border-line bg-surface py-20 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-card border border-line bg-canvas">
+              <Users size={24} className="text-muted" />
             </div>
-            <p className="mt-4 text-sm font-medium text-slate-300">
+            <p className="mt-4 text-sm font-medium text-ink">
               {query ? 'No clients match your search.' : 'No clients yet.'}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-muted">
               {query ? 'Try a different search term.' : 'Add your first client to get started.'}
             </p>
             {!query && (
               <button
                 onClick={openNewClientForm}
-                className="mt-5 flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-500/20"
+                className="mt-5 flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-all"
               >
                 <Plus size={14} />
                 Add your first client
@@ -394,14 +395,14 @@ export default function Clients() {
 
 function FetchError({ onRetry }) {
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-red-500/20 bg-red-500/5 px-5 py-4">
+    <div className="flex items-center justify-between rounded-card border border-red-200 bg-red-50 px-5 py-4">
       <div className="flex items-center gap-3">
-        <AlertTriangle size={15} className="shrink-0 text-red-400" />
-        <p className="text-sm text-red-300">Something went wrong loading your clients.</p>
+        <AlertTriangle size={15} className="shrink-0 text-bad" />
+        <p className="text-sm text-bad">Something went wrong loading your clients.</p>
       </div>
       <button
         onClick={onRetry}
-        className="flex shrink-0 items-center gap-1.5 ml-4 text-xs font-medium text-red-400 hover:text-red-300 transition-colors"
+        className="flex shrink-0 items-center gap-1.5 ml-4 text-xs font-medium text-bad hover:text-bad transition-colors"
       >
         <RefreshCw size={12} />
         Try again

@@ -169,6 +169,7 @@ export default function AvailabilityCalendar({
         <div className="flex items-center justify-between mb-3">
           <button
             onClick={prevMonth}
+            aria-label="Previous month"
             disabled={!canGoPrev()}
             className="rounded-field p-2 text-ink-2 hover:bg-canvas hover:text-ink transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
@@ -177,6 +178,7 @@ export default function AvailabilityCalendar({
           <span className="font-semibold text-ink">{monthLabel}</span>
           <button
             onClick={nextMonth}
+            aria-label="Next month"
             disabled={!canGoNext()}
             className="rounded-field p-2 text-ink-2 hover:bg-canvas hover:text-ink transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >

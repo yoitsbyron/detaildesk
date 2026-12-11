@@ -5,7 +5,7 @@ colors:
   canvas: "#F7F8FA"
   surface: "#FFFFFF"
   line: "#E5E7EB"
-  muted: "#6B7280"
+  muted: "#636B78"
   ink: "#111827"
   ink-2: "#4B5563"
   accent: "rgb(37 99 235)"
@@ -141,7 +141,7 @@ A near-monochrome ink-on-white palette with a single themeable action color and 
 ### Neutral
 - **Ink** (#111827): headings, primary text, the phone-frame bezel, the founder band background, the emphasized pricing card border, the top rule on numbered steps.
 - **Slate Ink** (#4B5563, `ink-2`): body copy and secondary text.
-- **Muted** (#6B7280): captions, hints, sublabels, step numerals, footer text.
+- **Muted** (#636B78): captions, hints, sublabels, step numerals, footer text.
 - **Hairline** (#E5E7EB, `line`): every border and divider.
 - **Canvas** (#F7F8FA): page-band background and hover fill for neutral controls.
 - **Surface** (#FFFFFF): cards, header, inputs, sheets.
@@ -150,7 +150,7 @@ A near-monochrome ink-on-white palette with a single themeable action color and 
 - **Done Green** (#15803D, `ok`), **Heads-up Amber** (#B45309, `warn`), **Stop Red** (#B91C1C, `bad`): text color of status chips (on green-50/amber-50/red-50 fills with -200 borders) and input error text and borders. Never used as decoration.
 
 ### Deprecated (pending removal)
-The legacy dark theme remains in `tailwind.config.js` only until every page migrates: `dark.base` #0f1117, `dark.surface` #1a1d2e, `dark.hover` #1e2235, `dark.border` rgba(255,255,255,0.08), and the `brand` 50 to 900 blue scale. `body` in `src/index.css` still applies `bg-[#0f1117] text-white`. These are not part of the system: new or rebuilt surfaces must not use them, and they are deleted once the dashboard, bookings, settings, public booking and estimate pages move over.
+The old dark theme (`dark.*`, `brand.*`, #0f1117 page background) has been removed; every page, including the app screens, the estimate page and the auth pages, uses this system. The public estimate page takes the detailer's brand color the same way the booking page does.
 
 ### Named Rules
 **The One Blue Rule.** The accent marks what to press, what is a link and what is selected; nothing else. No accent headings, icon tiles, section fills or decorative strokes.
@@ -240,6 +240,6 @@ A 7px-rounded #2563EB square with a white D, followed by "DetailDesk" in bold at
 - **Don't** use gradients, glows, glassmorphism, or colored icon tiles.
 - **Don't** use the accent for headings, decorative fills or icons that are not actions.
 - **Don't** write a literal blue hex in components (the Wordmark excepted).
-- **Don't** use the deprecated `dark.*` or `brand.*` Tailwind colors or #0f1117 on any new or rebuilt surface.
+- **Don't** bring back the old dark theme: #0f1117 backgrounds, slate text, white-alpha borders or blue-to-indigo gradients.
 - **Don't** add a second typeface or a system display face.
 - **Don't** add testimonials, review stars, user counts or trial claims; none exist.
